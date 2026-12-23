@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Natura">
+<meta name="theme-color" content="#0b1020">
+
+<title>La Natura · modalità guidata</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0b1020;--s1:#131a2e;--s2:#1b2440;--line:#2c3760;--tx:#e8ecf6;--mu:#a8b3cf;--ac:#f0b43a;--ok:#4cc38a;--ko:#ef6b5b;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:600;margin:0 0 8px}
+h1{font-size:30px;letter-spacing:.3px}h2{font-size:22px}h3{font-size:17px}
+p{margin:0 0 10px}.mu{color:var(--mu)}.sm{font-size:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.sp{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer;text-align:left}
+button:active{transform:scale(.98)}
+button.pri{background:var(--ac);color:#1b1405;border-color:var(--ac);font-weight:700;text-align:center}
+button.wide{width:100%}button.ctr{text-align:center}
+button.ghost{background:transparent}
+button.sel{outline:3px solid var(--ac);outline-offset:1px}
+button:disabled{opacity:.4}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:13px;color:var(--mu)}
+.big{font-size:44px;font-weight:700;font-family:ui-serif,Georgia,serif;letter-spacing:1px}
+.hero svg{width:100%;height:auto;display:block}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding-top:6px;margin:-6px -4px 0;padding-left:4px;padding-right:4px}
+.track{display:flex;gap:4px;margin:6px 0 2px}.track span{flex:1;height:8px;border-radius:4px;background:var(--s2)}
+.track span.on{background:var(--ac)}.track span.conf{box-shadow:0 0 0 2px #7d6bb8 inset}
+input[type=text]{font:inherit;font-size:16px;width:100%;color:var(--tx);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+label.lab{font-size:14px;color:var(--mu);display:block;margin:6px 0 4px}
+.gauge{position:relative;height:34px;border-radius:8px;overflow:hidden;display:flex;margin:10px 0 4px}
+.gauge i{flex:1;opacity:.75}
+.gauge b{position:absolute;top:3px;bottom:3px;background:rgba(255,255,255,.22);border:3px solid #fff;border-radius:7px;box-shadow:0 0 0 2px rgba(0,0,0,.6)}
+.gscale{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.alert{border-color:var(--ac);background:#2a2210}
+.okc{border-color:var(--ok)}.koc{border-color:var(--ko)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,8,18,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay .box{width:100%;max-width:460px;text-align:center}
+canvas{width:100%;display:block}
+.dlabels{display:flex;justify-content:space-around;gap:8px;margin-top:4px}
+.dlabels div{flex:1;font-size:14px;color:var(--mu)}
+.dlabels strong{display:block;font-size:24px;color:var(--tx)}
+.hide{display:none}
+table.log{width:100%;border-collapse:collapse;font-size:14px}
+table.log td{border-top:1px solid var(--line);padding:6px 4px}
+.flip{animation:flip .7s ease}@keyframes flip{from{transform:rotateY(80deg)}to{transform:none}}
+.fade{animation:fade .35s ease}@keyframes fade{from{transform:translateY(6px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.flip,.fade{animation:none}}
+.dot{box-shadow:0 0 0 1.5px rgba(168,179,207,.7)}
+.notes{background:#151b30;border-left:4px solid #c7894a}
+.hand{font-family:"Bradley Hand","Marker Felt","Segoe Print","Comic Sans MS",cursive;color:#f0c97a;font-size:17px;transform:rotate(-1.5deg);margin:14px 0 8px}
+.spin{width:64px;height:64px;border:6px solid var(--s2);border-top-color:var(--ac);border-radius:50%;animation:spin 1.1s linear infinite;margin:6px auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.top .pill .dot{width:10px;height:10px;vertical-align:-1px}
+.top .pill.me{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:2px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="overlay hide"><div class="box"><canvas id="dice" height="260"></canvas><div class="dlabels" id="dlabels"></div><p id="dmsg" class="mu" style="margin-top:12px;min-height:24px"></p><button id="dnext" class="pri wide hide">Avanti</button></div></div>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script>
+
+"use strict";
+/* ============================================================ Kalinda b · Scenario 0 · versione 0.2 */
+const VERSION="0.3";
+const TEAM_DEF=[{name:"Rosso",color:"#e05a47"},{name:"Blu",color:"#3d7be0"},{name:"Verde",color:"#3aa676"},{name:"Giallo",color:"#f2c12e"}];
+const INSTR={terrestre:"Telescopio terrestre",spaziale:"Telescopio spaziale"};
+const NR=16, NY=4, NCH=12, YEARLEN=4; /* l'anno di Kalinda b dura 4 trimestri, come quello terrestre */
+
+/* grandezze misurabili. signed: 10 = "in orario" / "ferma" */
+const Q={
+ lum:{name:"Luminosità del pianeta",instr:["terrestre","spaziale"]},
+ lumstar:{name:"Luminosità della stella",instr:["terrestre","spaziale"]},
+ spettro:{name:"Spettro del pianeta",instr:["terrestre","spaziale"],spectral:true},
+ tluce:{name:"Temperatura del lato in luce",instr:["spaziale"]},
+ tbuio:{name:"Temperatura del lato al buio",instr:["spaziale"]},
+ transiti:{name:"Anticipi e ritardi dei transiti",instr:["terrestre","spaziale"],signed:["anticipo","in orario","ritardo"]},
+ osc:{name:"Oscillazione della stella",instr:["terrestre","spaziale"],signed:["si allontana","ferma","si avvicina"]},
+ ir:{name:"Eccesso infrarosso",instr:["spaziale"]}
+};
+
+const PROB={
+ P0:{t:"Perché l'asse è coricato?",hyp:["Impatto gigante","Luna massiccia","Risonanza con un gigante esterno","Inclinazione primordiale"]},
+ P1:{t:"Com'è fatta l'atmosfera?",hyp:["Atmosfera sottile","Atmosfera densa","Oceano globale"]},
+ P2:{t:"Una riga inattesa nello spettro",hyp:["Vulcani di metano","Riga della stella","Deriva del rivelatore"]},
+ P3:{t:"Il pianeta si sta scurendo",hyp:["Ceneri di un'eruzione","Coltre di nubi","Stella che si affievolisce","Ottica che invecchia"]},
+ P4:{t:"La stella ha dei lampi",hyp:["Brillamenti stellari","Pioggia di comete","Riflessi nel telescopio"]},
+ P5:{t:"Il pianeta emette troppo calore",hyp:["Nucleo ancora caldo","Mari di lava","Calibrazione termica errata"]}
+};
+const HIDDEN=["P2","P3","P4","P5"];
+
+/* ------------------------------------------------------------ seminari a livelli (appunti di uno studente) */
+const SEM={
+ luce:{name:"Curve di luce",lv:[
+  {t:"Le stagioni di un pianeta coricato",pts:[
+   ["Un anno di quattro trimestri","Kalinda b fa un giro attorno alla sua stella in 4 trimestri, come la Terra. Con l'asse a 90° le stagioni sono estreme: per un pezzo d'anno guarda la stella il polo nord, coperto di ghiaccio bianco; mezzo anno dopo tocca al polo sud, di roccia scura. Ogni anno il ritmo si ripete nelle stesse colonne del Plot."],
+   ["La luminosità racconta l'atmosfera","Atmosfera sottile: si vede il suolo, quindi la luminosità fa un'onda grande, da Alta (polo di ghiaccio) a Bassa (polo di roccia) e ritorno. Atmosfera densa: nubi bianche coprono tutto, sempre Alta e ferma. Oceano globale: l'acqua è scura e assorbe la luce, sempre Bassa e ferma."],
+   ["Attenzione","L'acqua NON è brillante: un pianeta-oceano è uno dei più scuri. A brillare sono nubi e ghiaccio."],
+   ["Come si fa","Bastano due misure in trimestri diversi: se cambiano di molto, l'atmosfera è sottile; se restano uguali, il livello vi dice nubi o oceano."],
+   ["Curiosità","Il relatore ha un gatto che si chiama Albedo. Ne ha parlato per dieci minuti."]],
+   note:"due misure, due trimestri diversi!"},
+  {t:"Il caldo e il freddo",pts:[
+   ["Luce e buio","Il Telescopio spaziale misura la temperatura del lato in luce e di quello al buio (l'emisfero nella lunga notte polare). Le stagioni non le cambiano: conta la differenza tra le due, che dice quanto il pianeta sposta il calore."],
+   ["Atmosfera sottile","Come sulla Luna: lato in luce rovente (Molto alta), lato al buio gelido (Assente). Differenza enorme: nessuno trasporta il calore."],
+   ["Oceano globale","L'acqua scura assorbe molta luce, ma evapora e non diventa rovente: lato in luce Alto. Di notte l'oceano restituisce il calore accumulato: lato al buio Basso, freddo ma non gelido. Differenza media."],
+   ["Atmosfera densa","Le nubi rimandano indietro la luce e i venti spostano il calore ovunque: lato in luce e lato al buio quasi uguali, intorno a Media. Differenza minima."],
+   ["Fuori tema","Mezz'ora sulle stagioni di Urano. Bellissime foto, poco utili."]],
+   note:"→ serve un proposal per il telescopio spaziale"},
+  {t:"La luce della stella",pts:[
+   ["Una stella tranquilla","La luminosità della stella di solito è sempre la stessa, intorno a Media. Se cambia, sta succedendo qualcosa."],
+   ["Lampi","Se ogni tanto la stella fa un balzo, guardate il ritmo: lampi a intervalli regolari hanno una causa regolare, lampi a caso no. Se li vedono solo i telescopi a terra, il sospetto è lo strumento."],
+   ["Un pianeta che si scurisce","Le stagioni si ripetono ogni anno: confrontate la stessa colonna del Plot in anni diversi. Se quest'anno il pianeta è più scuro dello stesso trimestre dell'anno scorso, non è la stagione. Allora misurate anche la stella: se cala anche lei, la colpa è della stella; se il calo si vede solo da terra, la colpa è dei telescopi."],
+   ["Domanda dal pubblico","«E se due telescopi vedono cose diverse nello stesso trimestre?» Risposta: allora il problema è in uno dei due telescopi."]],
+   note:"confrontare lo stesso trimestre in anni diversi"}]},
+ spettro:{name:"Spettroscopia",lv:[
+  {t:"Dove cadono le righe",pts:[
+   ["Cos'è una riga","Ogni sostanza assorbe o emette luce solo in certi canali dello spettro: lì il valore si alza. Quel picco si chiama riga. Più sostanza c'è, più la riga è forte."],
+   ["La mappa dei canali","Lo spettro va dal canale 1 (onde corte) al 12 (onde lunghe). L'acqua lascia la sua riga nel canale 2, la CO₂ nel canale 4. Tanta acqua fa pensare a un oceano, tanta CO₂ a un'atmosfera densa."],
+   ["Il canale 7","Lì cade la riga del sodio della stella: c'è sempre, in ogni spettro, e non dice nulla del pianeta."],
+   ["Il continuo","Nei canali 1, 3, 5, 6, 8, 9 e 10 un pianeta come questo non dovrebbe mostrare niente (fascia Assente). Un picco netto in uno di quei canali è una scoperta."],
+   ["Sempre uguale","Lo spettro di un pianeta non cambia da un trimestre all'altro. Se due misure dello stesso canale non coincidono, una delle due è sbagliata."]],
+   note:"sodio = trappola, non segnarlo come scoperta"},
+  {t:"Quanto è forte una riga",pts:[
+   ["Da terra","Nei canali 2 e 4 le differenze tra un'atmosfera e l'altra sono piccole: acqua e CO₂ vanno da Bassa a Media. Servono più misure."],
+   ["Le bande lunghe","Acqua e CO₂ hanno una seconda banda, molto più marcata: l'acqua nel canale 11, la CO₂ nel canale 12. Si vedono solo dallo spazio. Oceano: acqua Alta. Atmosfera densa: CO₂ Alta o Molto alta. Atmosfera sottile: entrambe basse."],
+   ["Canale 8","Lì cade la riga dell'anidride solforosa: compare quando sul pianeta c'è un vulcano attivo."],
+   ["Pausa caffè","Il bar del dipartimento ha finito i cornetti alle 10:15."]],
+   note:"una riga non basta: confrontarla con le altre!"},
+  {t:"Il rosso lontano: canali 5-12",pts:[
+   ["Canale 6: metano","Il metano dei vulcani arriva insieme allo zolfo, che lascia una riga nel canale 5. Una riga nel canale 6 da sola può venire dalla stella."],
+   ["Canale 9: calore interno","Misura il calore che esce dal pianeta oltre a quello ricevuto dalla stella. Di solito è Assente. Se è alto, il pianeta è caldo dentro; se anche il canale 10 è alto, ci sono rocce fuse in superficie. Un pianeta caldo dentro alza appena l'eccesso infrarosso, fino a Bassa: un infrarosso Alto è un'altra cosa (polvere)."],
+   ["Diffidare","Se tutti i canali dal 5 al 10 sono alti insieme, il sospetto è il rivelatore, non il pianeta. E una misura che cambia tra strumento calibrato e non calibrato dice qualcosa sullo strumento."],
+   ["Bibliografia","Tre pagine di articoli. Lo studente ne ha copiato uno solo."]],
+   note:"serve il telescopio spaziale per tutto questo!"}]},
+ origini:{name:"Origini",lv:[
+  {t:"Quattro modi di coricare un pianeta",pts:[
+   ["Impatto gigante","Un urto violento lascia detriti caldi attorno al pianeta: eccesso infrarosso Alto (si misura solo dallo spazio)."],
+   ["Luna massiccia","Una grande luna tira il pianeta avanti e indietro: i transiti arrivano ora in anticipo ora in ritardo."],
+   ["Risonanza con un gigante esterno","Un pianeta gigante lontano fa dondolare la stella: l'oscillazione della stella si allontana da 10, lentamente."],
+   ["Inclinazione primordiale","Nessuna traccia: infrarosso Assente, transiti in orario, stella ferma. Si dimostra solo escludendo le altre tre."]],
+   note:"transiti e stella si misurano anche da terra!"},
+  {t:"Leggere i transiti",pts:[
+   ["In orario","Il valore 10 vuol dire che il transito arriva all'istante previsto. Senza luna resta sempre intorno a 10."],
+   ["Con una luna","Anticipi e ritardi si alternano con un ritmo di circa 3 trimestri: un trimestre in anticipo, uno in ritardo, uno quasi in orario."],
+   ["La trappola","Se misurate sempre a 3 trimestri di distanza, beccate la luna sempre nello stesso punto e la credete assente. Misurate in trimestri consecutivi."],
+   ["Domanda dal pubblico","Qualcuno chiede se sulla luna potrebbe esserci vita. Il relatore cambia argomento."]],
+   note:"T1, T2, T3 di fila: così si vede l'altalena"},
+  {t:"Polvere e giganti",pts:[
+   ["Polvere che si disperde","I detriti di un impatto brillano Alti nell'infrarosso, ma calano di circa una fascia ogni due anni. Un infrarosso Bassa e costante non è un impatto: può essere un pianeta caldo dentro."],
+   ["Il gigante","L'oscillazione della stella ha un ciclo lento, di circa 8 trimestri, e arriva lontano da 10 (fino a Molto alta o Assente). Servono misure distribuite su due anni."],
+   ["Metodo","Un'origine si sostiene bene quando la sua traccia è confermata e le tracce delle altre sono assenti."]],
+   note:"→ servono misure su 2 anni almeno"}]}
+};
+
+/* ------------------------------------------------------------ eventi: li pesca a turno un team diverso (A, B, C, ...); l'ordine di gioco resta fisso */
+const EVT={
+ notte:{name:"Notte limpida",tipo:"Opportunità",chi:"tutti",desc:"Le osservazioni del Telescopio terrestre riescono sempre: niente tiro di controllo."},
+ maltempo:{name:"Maltempo",tipo:"Imprevisto",chi:"altri",desc:"Il tiro di controllo del Telescopio terrestre riesce solo con 4 o più."},
+ ottica:{name:"Ottica adattiva",tipo:"Opportunità",chi:"pesca",desc:"+3 al d20 di precisione delle vostre misure di questo round (al massimo 20)."},
+ turbolenza:{name:"Turbolenza atmosferica",tipo:"Imprevisto",chi:"tutti",desc:"−3 al d20 di precisione del Telescopio terrestre (al minimo 1)."},
+ difettoso:{name:"Rivelatore difettoso",tipo:"Imprevisto",chi:"pesca",desc:"Le vostre misure di questo round hanno un'anomalia con 1-6 sul dado segreto invece che con 1-3. Se lo strumento è calibrato l'anomalia resta piccola (±1)."},
+ doppio:{name:"Doppio rivelatore",tipo:"Opportunità",chi:"pesca",desc:"La vostra prossima misura dello spettro, in questo round, legge anche il canale successivo."},
+ combinata:{name:"Campagna combinata",tipo:"Opportunità",chi:"pesca",desc:"Con la vostra prossima osservazione di questo round misurate due grandezze diverse a scelta, con lo stesso strumento."},
+ bando:{name:"Bando lampo",tipo:"Opportunità",chi:"pesca",desc:"Ricevete 1 fondo."},
+ tagli:{name:"Tagli alla ricerca",tipo:"Imprevisto",chi:"tutti",desc:"Quest'anno si tengono al massimo 2 seminari in tutto (contano anche quelli già tenuti)."},
+ fondiuni:{name:"Fondi all'università",tipo:"Opportunità",chi:"tutti",desc:"In questo round unirsi a un seminario non costa fondi."},
+ postdoc:{name:"Post doc",tipo:"Opportunità",chi:"pesca",desc:"In questo round potete seguire due seminari diversi: uno con gli studenti e uno con il post doc."},
+ survey:{name:"Dati della grande survey",tipo:"Opportunità",chi:"tutti",desc:"Escono i dati di una survey dallo spazio: in questo round ogni team riceve gratis un canale dello spettro a scelta tra 5 e 12, misurato dal Telescopio spaziale."},
+ scuola:{name:"Scuola estiva",tipo:"Opportunità",chi:"tutti",desc:"In questo round organizzare un seminario non richiede un'azione (il fondo si paga comunque)."},
+ guasto:{name:"Guasto al telescopio spaziale",tipo:"Imprevisto",chi:"tutti",desc:"In questo round il Telescopio spaziale non osserva. Chi aveva il posto lo usa nel round successivo."},
+ tempo:{name:"Tempo extra allo spazio",tipo:"Opportunità",chi:"tutti",desc:"A fine round i proposal assegnano 2 posti al Telescopio spaziale invece di 1."},
+ revisione:{name:"Revisione dei conti",tipo:"Imprevisto",chi:"pesca",desc:"Restituite 1 fondo alla riserva (se ne avete)."},
+ studente:{name:"Studente brillante",tipo:"Opportunità",chi:"pesca",desc:"In questo round avete un'azione in più."},
+ burocrazia:{name:"Burocrazia",tipo:"Imprevisto",chi:"pesca",desc:"In questo round avete un'azione in meno."},
+ software:{name:"Nuovo software",tipo:"Opportunità",chi:"pesca",desc:"In questo round l'analisi profonda delle vostre misure è gratuita."}
+};
+const CHI={tutti:"Tutti",pesca:"Chi la pesca",altri:"Gli altri team"};
+const FAIL=["Nuvole basse su tutto l'osservatorio: niente da fare stanotte.","Un guasto al raffreddamento del rivelatore.","Il vento costringe a chiudere la cupola.","Il software di puntamento si blocca a metà notte.","Un temporale solare disturba gli strumenti."];
+
+/* ------------------------------------------------------------ utilità */
+/* dado onesto: crypto + rejection sampling, nessuna distorsione da modulo */
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return 1+(a[0]%n)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const bandOf=v=>v<=3?0:v<=7?1:v<=11?2:v<=15?3:4;
+const year=r=>Math.ceil(r/4), tri=r=>((r-1)%4)+1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode(){let s="";for(let i=0;i<6;i++)s+=ALPH[rnd(ALPH.length)-1];return s}
+function hashStr(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* la verità del pianeta, ricavata dal codice (stesso codice = stesso pianeta) */
+function worldFromCode(code){const R=mulberry(hashStr(code.toUpperCase()+"#kalinda02"));const pick=n=>Math.floor(R()*n);
+ const W={O:["O1","O2","O3","O4"][pick(4)],C:["C1","C2","C3"][pick(3)],P2:pick(3),P3:pick(4),P4:pick(3),P5:pick(3),
+  r0:pick(6),t0:2+pick(5),comet:1+pick(5),pT:R()*6.283,pO:R()*6.283,r1:pick(6),flare:[],spike:[]};
+ for(let r=0;r<=NR+1;r++){W.flare.push(R()<0.35);W.spike.push(R()<0.45)}
+ return W}
+
+/* valore vero (prima del rumore) di una grandezza in un round */
+function trueVal(qk,r,ch,instr,cal){const W=S.world;const TAU=2*Math.PI;
+ const ph=(((r-W.r0)%YEARLEN)+YEARLEN)%YEARLEN;   /* stagione: 0 = il polo di ghiaccio guarda la stella, 2 = il polo di roccia */
+ const D=r>W.t0?Math.min(8,1.5*(r-W.t0)):0;                       /* P3: oscuramento progressivo */
+ const dimPlanet=(W.P3===3?(instr==="terrestre"?D:0):D);     /* ottica che invecchia: solo da terra */
+ const dimStar=(W.P3===2?D:(W.P3===3&&instr==="terrestre"?D:0));
+ switch(qk){
+ case"lum":{const base={C1:[16,11,6,11][ph],C2:14,C3:6}[W.C];return base-dimPlanet}   /* sottile: si vede il ghiaccio; densa: nubi bianche; oceano: acqua scura */
+ case"lumstar":{let v=11-dimStar;let fl=false;
+  if(W.P4===0)fl=W.flare[r];else if(W.P4===1)fl=(r%5)===(W.comet%5);else if(instr==="terrestre")fl=rnd(100)<=35;
+  return fl?v+7:v}
+ case"tluce":return {C1:18,C2:11,C3:15}[W.C];   /* fisse: niente stagioni nelle temperature */
+ case"tbuio":return {C1:2,C2:9,C3:7}[W.C];
+ case"transiti":return W.O==="O2"?10+4*Math.sin(TAU*r/3+W.pT):10;
+ case"osc":return W.O==="O3"?10+7*Math.sin(TAU*r/8+W.pO):10;
+ case"ir":return (W.O==="O1"?15-0.4*(r-1):2)+(W.P5===0||W.P5===1?2:0);   /* un pianeta caldo dentro alza appena l'infrarosso */
+ case"spettro":{  /* lo spettro NON cambia nel tempo: ogni canale ha un valore fisso per tutta la partita */
+  const drift=(W.P2===2&&instr==="spaziale"&&ch>=5&&ch<=10)?4:0;      /* deriva del rivelatore: +4 fisso nei canali 5-10 dallo spazio */
+  let v=3;
+  if(ch===2)v={C1:5,C2:7,C3:9}[W.C];
+  else if(ch===4)v={C1:7,C2:10,C3:8}[W.C];
+  else if(ch===11)v={C1:4,C2:8,C3:13}[W.C];        /* banda lunga dell'acqua (solo spazio) */
+  else if(ch===12)v={C1:5,C2:14,C3:9}[W.C];        /* banda lunga della CO2 (solo spazio) */
+  else if(ch===5)v=W.P2===0?9:3;                              /* zolfo dei vulcani di metano */
+  else if(ch===6)v=W.P2===0||W.P2===1?12:3;                   /* metano */
+  else if(ch===7)v=8;                                         /* sodio della stella */
+  else if(ch===8)v=W.P3===0?10:3;                             /* anidride solforosa: vulcano attivo (ceneri) */
+  else if(ch===9)v=W.P5===2?(cal?3:12):12;                    /* calore interno */
+  else if(ch===10)v=W.P5===1?10:3;                            /* silicati fusi: mari di lava */
+  return v+drift}
+ }return 3}
+
+function err(instr,d){if(instr==="terrestre")return d<=8?3:d<=16?2:1;return d<=2?3:d<=8?2:d<=18?1:0}
+function d20eff(d,mods,instr){if(mods.ottica)d=Math.min(20,d+3);if(mods.turbolenza&&instr==="terrestre")d=Math.max(1,d-3);return d}
+
+/* stato */
+const KEY="kalinda-s0-v6";
+let S=null; let ui={screen:"home"};
+function save_orig(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function newGame(teams,code){
+ const c=(code||newCode()).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8)||newCode();
+ S={v:VERSION,code:c,world:worldFromCode(c),round:1,teams:teams.map(t=>({...t,log:[],sem:[],calUntil:0})),ev:null,
+   opened:{P2:0,P3:0,P4:0,P5:0},revealed:{P0:true,P1:true,P2:false,P3:false,P4:false,P5:false},semHeld:{},semCut:{},ended:false};
+ save()}
+
+/* azioni del turno */
+function isCal(t){return (t.calUntil||0)>=S.round}   /* la calibrazione vale per tutti gli strumenti del team */
+function canObs(t){return t.obsRound!==S.round}
+function canSpace(t){return ((t.spaceRound===S.round&&!t.spaceUsed)||(t.bonusSpace===S.round&&!t.bonusUsed))&&!evOn("guasto")}
+function canCal(t){return t.calRound!==S.round&&!isCal(t)}
+function firstTeam(){return (S.round-1)%S.teams.length} /* chi pesca l'evento in questo round */
+/* avanzamento scientifico: reputazione pubblica sul tracciato, bonus a 4, 8, 12 */
+const BONUS={4:{t:"Primo articolo citato",d:"Il team prende 1 fondo dalla riserva."},8:{t:"Invito a un seminario",d:"Il team segue gratis, anche fuori turno, il prossimo seminario che si tiene (se ha un livello disponibile per quel tema)."},12:{t:"Tempo garantito",d:"Il team ha una misura gratis dal Telescopio spaziale nel prossimo round: l'app la segna da sola."}};
+function RP(){if(!S.rep)S.rep=S.teams.map(()=>0);if(!S.bonusQ)S.bonusQ=[];if(!S.bonusGot)S.bonusGot=S.teams.map(()=>[]);return S.rep}
+function repAdd(ti,n){const r=RP(),old=r[ti]||0;r[ti]=Math.max(0,old+n);if(n>0)for(const th of [4,8,12])if(old<th&&r[ti]>=th&&!S.bonusGot[ti].includes(th)){S.bonusGot[ti].push(th);S.bonusQ.push({ti,th});if(th===12){const t=S.teams[ti];t.bonusSpace=S.round+1;t.bonusUsed=false}}}
+function bonusBox(){RP();if(!S.bonusQ.length)return "";const q=S.bonusQ[0],t=S.teams[q.ti],B=BONUS[q.th];return `<div class="card alert fade"><p class="mu sm" style="margin:0">Avanzamento scientifico</p><h3>${dot(t)} Il Team ${esc(t.name)} arriva a ${q.th}: ${B.t}</h3><p>${B.d}</p><button class="pri wide" data-a="bonusok">Fatto</button></div>`}
+function cbAward(){const C=S.collab;if(S.cbDone||!C||!C.paid.some(x=>x>0))return;S.cbDone=1;const o=S.teams.map((t,i)=>i).filter(i=>(C.paid[i]||0)>0).sort((a,b)=>(C.paid[b]||0)-(C.paid[a]||0)||a-b);const pts=[3,2,1];o.forEach(i=>{const pos=o.findIndex(k=>(C.paid[k]||0)===(C.paid[i]||0));repAdd(i,pts[pos]||0)})}
+function repTable(){RP();return `<div class="card"><h3>Avanzamento scientifico</h3><p class="mu sm">Reputazione finale (classifica del telescopio compresa). Ora aggiungete sullo stesso tracciato i punti delle ipotesi.</p>${S.teams.map((t,i)=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span>${dot(t)} Team ${esc(t.name)}</span><strong>${S.rep[i]}</strong></div>`).join("")}</div>`}
+/* telescopio della collaborazione: fondi versati da ogni team, traguardo 4 fondi per team */
+function CB(){if(!S.collab)S.collab={paid:S.teams.map(()=>0),built:0,res:{}};return S.collab}
+function cbTot(){return CB().paid.reduce((a,b)=>a+(b||0),0)}
+function cbGoal(){return 4*S.teams.length}
+function cbOrder(){const C=CB();return S.teams.map((t,i)=>i).filter(i=>(C.paid[i]||0)>0).sort((a,b)=>(C.paid[b]||0)-(C.paid[a]||0)||a-b)}
+function cbChooser(){const C=CB(),o=cbOrder();return o.length?o[(S.round-C.built-1)%o.length]:0}
+function cbLabel(){const C=CB();if(!C.built)return "Telescopio della collaborazione · "+cbTot()+"/"+cbGoal()+" fondi";if(S.round<=C.built)return "Telescopio della collaborazione: pronto dal prossimo round";if(C.res[S.round])return "Telescopio della collaborazione: misure del round fatte";return "Telescopio della collaborazione: 3 misure (sceglie "+esc(S.teams[cbChooser()].name)+")"}
+function cbFinal(){const C=S.collab;if(!C||!C.paid.some(x=>x>0))return "";const o=S.teams.map((t,i)=>i).filter(i=>(C.paid[i]||0)>0).sort((a,b)=>(C.paid[b]||0)-(C.paid[a]||0)||a-b);const pts=[3,2,1];
+ return `<div class="card"><h3>Telescopio della collaborazione</h3><p class="mu sm">Reputazione finale a chi ha versato di più (a parità di fondi, stessi punti; serve almeno 1 fondo).</p>${o.map(i=>{const pos=o.findIndex(k=>(C.paid[k]||0)===(C.paid[i]||0));return `<div class="row" style="padding:3px 0">${dot(S.teams[i])} Team ${esc(S.teams[i].name)} · ${C.paid[i]} fondi · <strong>+${pts[pos]||0} reputazione</strong></div>`}).join("")}</div>`}
+function confOrder(){const o=(S.confOrd||{})[year(S.round)];return o||S.teams.map((_,k)=>k)}
+
+/* seminari: un seminario per tema ogni anno. Chi ci va riceve il livello successivo a quello che ha già:
+   prima il 1, poi il 2, poi il 3. Non si saltano livelli, e al massimo un livello per tema all'anno. */
+function semLevel(t,k){const n=t.sem.filter(x=>x.startsWith(k)).length;return n<3?n+1:0}
+function semThisYear(t,k){return (t.semY||{})[k]===year(S.round)}
+function semHeld(){return S.semHeld[year(S.round)]||{}}
+function semLimit(){return S.semCut[year(S.round)]?2:99}
+/* eventi */
+function evOn(k){return !!(S.ev&&S.ev.r===S.round&&S.ev.k===k)}
+function evFor(k,ti){if(!evOn(k))return false;const c=EVT[k].chi;return c==="tutti"||(c==="pesca"&&ti===firstTeam())||(c==="altri"&&ti!==firstTeam())}
+function evUsed(k,ti){return !!(S.ev&&S.ev.used&&S.ev.used[k+ti])}
+function evUse(k,ti){S.ev.used=S.ev.used||{};S.ev.used[k+ti]=true}
+function semState(k){const h=semHeld();if(h[k]==null)return Object.keys(h).length>=semLimit()?"cut":"open";return "closed"}
+function semCount(t){return t.semR===S.round?(t.semN||0):0}
+function semAvail(t,k){const st=semState(k);return semLevel(t,k)>0&&!semThisYear(t,k)&&st==="open"}
+function canSemTeam(t){return semCount(t)<2&&Object.keys(SEM).some(k=>semAvail(t,k))}
+
+/* ------------------------------------------------------------ misura */
+/* mods: effetti delle carte evento su questa misura {ottica, turbolenza, difettoso} */
+function measure(team,instr,qk,d20,ch,mods){
+ const cal=isCal(team);const raw=trueVal(qk,S.round,ch,instr,cal);const v=clamp(Math.round(raw),0,20),e=err(instr,d20);
+ const n=rnd(20);let s=0,anom=false;
+ if(n<=(mods.difettoso?6:3)){anom=true;s=(cal?1:2)*(rnd(2)===1?-1:1)}else if(e>0){s=n<=9?-1:n<=15?1:0}
+ return {lo:clamp(v-e+s,0,20),hi:clamp(v+e+s,0,20),e,anom,v,s}
+}
+/* analisi profonda: stessi dati, stesso centro, stessa eventuale anomalia; l'incertezza scende sempre di un passo */
+function deepMin(instr){return instr==="terrestre"?1:0}
+function refine(r,e){const s=r.anom?r.s:Math.max(-e,Math.min(e,r.s));return {...r,e,s,lo:clamp(r.v-e+s,0,20),hi:clamp(r.v+e+s,0,20)}}
+function measureAll(team,d20,mods){const m=ui.m,de=d20eff(d20,mods,m.instr);const items=[{q:m.q,ch:m.ch}];
+ if(m.doppio&&Q[m.q].spectral)items.push({q:m.q,ch:m.ch+1});
+ if(m.q2)items.push({q:m.q2,ch:m.ch2});
+ return items.map(it=>({...it,instr:m.instr,...measure(team,m.instr,it.q,de,it.ch,mods)}))}
+/* scoperte: quale misura apre quale problema nascosto.
+   Righe nello spettro: solo per chi ha seguito Spettroscopia 1, che insegna dove dovrebbe esserci solo il continuo.
+   Cambiamenti nel tempo (lampi, oscuramento): serve una misura precedente dello stesso team, in un trimestre diverso, che non si sovrapponga. */
+/* righe sospette nello spettro (P2: canale 6, P5: canale 9): contano solo per chi ha Spettroscopia 1,
+   ma la misura resta valida: se il team segue Spettroscopia 1 dopo, la carta si apre in quel momento */
+function specHit(e){if(e.q!=="spettro")return null;if(e.ch===6&&e.lo>=6)return "P2";if(e.ch===9&&e.lo>=8)return "P5";return null}
+function discovers(r,prev,team){
+ const before=(prev||[]).filter(e=>e.q===r.q&&e.r<S.round);
+ const spec1=!!(team&&team.sem&&team.sem.includes("spettro1"));
+ const sh=specHit(r);if(sh)return spec1?sh:null;
+ /* P3: lo stesso trimestre di un anno prima (stessa colonna del Plot) era tutto più luminoso: le stagioni non lo spiegano */
+ /* oppure: più scuro di quanto permetta qualsiasi stagione (massimo <= 3) dopo una misura più luminosa */
+ if(r.q==="lum"&&before.some(e=>e.lo>r.hi&&((S.round-e.r)%YEARLEN===0||r.hi<=3)))return "P3";
+ /* P4: due misure della stella a 1 o 2 trimestri di distanza, in qualunque ordine: una con minimo >= 13, l'altra tutta sotto */
+ if(r.q==="lumstar"){const near=before.filter(e=>S.round-e.r<=2);
+  if(r.lo>=13&&near.some(e=>e.hi<r.lo))return "P4";
+  if(near.some(e=>e.lo>=13&&r.hi<e.lo))return "P4"}
+ return null}
+/* P4 alla Conferenza: misure di team iscritti diversi che insieme soddisfano la condizione (1-2 trimestri, qualunque ordine) */
+function confP4(part){if(S.opened.P4||part.length<2)return null;const who=new Set();
+ const ms=part.flatMap(ti=>S.teams[ti].log.filter(e=>e.q==="lumstar").map(e=>({...e,ti})));
+ for(const a of ms)for(const b of ms){if(a.ti===b.ti)continue;const dt=Math.abs(a.r-b.r);if(dt<1||dt>2)continue;
+  if(a.lo>=13&&b.hi<a.lo){who.add(a.ti);who.add(b.ti)}}
+ return who.size?{p:"P4",teams:[...who].sort((x,y)=>x-y),why:"Alla Conferenza le misure della stella di team diversi, messe insieme, mostrano che la sua luminosità cambia da un trimestre all'altro."}:null}
+/* chi ha appena ottenuto Spettroscopia 1: le sue vecchie misure sospette aprono P2/P5 adesso */
+function specDiscover(team){if(!team.sem.includes("spettro1"))return [];const out=[];
+ for(const e of team.log){const p=specHit(e);if(p&&!out.includes(p))out.push(p)}return out}
+
+/* ------------------------------------------------------------ illustrazioni */
+function stars(n,w,h,seed){let s=seed||7,o="";const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+ for(let i=0;i<n;i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*1.3).toFixed(2)}" fill="#dfe7ff" opacity="${(0.35+r()*0.6).toFixed(2)}"/>`;return o}
+function planet(x,y,r){return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#4f7fb8"/><path d="M${x} ${y-r}A${r} ${r} 0 0 0 ${x} ${y+r}Z" fill="#203a62"/><line x1="${x-r-14}" y1="${y}" x2="${x+r+14}" y2="${y}" stroke="#f0ece4" stroke-width="2.5" stroke-linecap="round"/></g>`}
+function heroSVG(){return `<svg viewBox="0 0 360 190" role="img" aria-label="La stella di Kalinda e il pianeta coricato"><rect width="360" height="190" rx="16" fill="#0e1530"/>${stars(70,360,190,11)}
+<ellipse cx="170" cy="100" rx="135" ry="40" fill="none" stroke="#5d6a96" stroke-dasharray="5 6"/>
+<circle cx="170" cy="100" r="40" fill="#f0b43a" opacity=".18"/><circle cx="170" cy="100" r="30" fill="#f0b43a" opacity=".35"/><circle cx="170" cy="100" r="22" fill="#f6c95b"/>
+${planet(295,116,15)}<text x="295" y="150" text-anchor="middle" font-size="12" fill="#a8b3cf" font-family="system-ui">Kalinda b</text></svg>`}
+function instrIcon(i){return i==="terrestre"
+ ?`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 34h28" stroke="#a8b3cf" stroke-width="2"/><path d="M9 34V22a11 11 0 0 1 22 0v12" fill="#2c3760" stroke="#a8b3cf" stroke-width="2"/><path d="M20 11v6" stroke="#a8b3cf" stroke-width="2"/><path d="M17 20l9-8" stroke="#f0b43a" stroke-width="3" stroke-linecap="round"/></svg>`
+ :`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="15" y="12" width="12" height="18" rx="2" transform="rotate(-30 21 21)" fill="#2c3760" stroke="#a8b3cf" stroke-width="2"/><rect x="3" y="16" width="9" height="6" transform="rotate(-30 21 21)" fill="#3d7be0"/><rect x="30" y="16" width="9" height="6" transform="rotate(-30 21 21)" fill="#3d7be0"/><circle cx="26" cy="12" r="3" fill="#f0b43a"/></svg>`}
+function originSVG(o){const base=`<rect width="360" height="200" rx="16" fill="#0e1530"/>${stars(60,360,200,23)}`;
+ if(o==="O1")return `<svg viewBox="0 0 360 200" role="img" aria-label="Il pianeta circondato da detriti">${base}<ellipse cx="180" cy="100" rx="95" ry="24" fill="none" stroke="#e8a35a" stroke-width="7" stroke-dasharray="2 5" opacity=".9"/>${planet(180,100,42)}<path d="M85 100a95 24 0 0 0 190 0" fill="none" stroke="#e8a35a" stroke-width="7" stroke-dasharray="2 5"/><circle cx="60" cy="40" r="6" fill="#9a8f80"/><path d="M68 46l40 28" stroke="#e8a35a" stroke-width="2" stroke-dasharray="3 4"/></svg>`;
+ if(o==="O2")return `<svg viewBox="0 0 360 200" role="img" aria-label="Il pianeta e la sua luna massiccia">${base}<ellipse cx="160" cy="105" rx="110" ry="34" fill="none" stroke="#5d6a96" stroke-dasharray="4 6"/>${planet(160,105,42)}<circle cx="268" cy="94" r="18" fill="#c9c3b8"/><path d="M268 76a18 18 0 0 0 0 36z" fill="#7e786f"/></svg>`;
+ if(o==="O4")return `<svg viewBox="0 0 360 200" role="img" aria-label="Il pianeta, da solo">${base}${planet(180,100,46)}</svg>`;
+ return `<svg viewBox="0 0 360 200" role="img" aria-label="Il pianeta e un gigante gassoso lontano">${base}${planet(110,110,36)}<g><circle cx="285" cy="80" r="46" fill="#c98b56"/><path d="M241 70h88M240 84h90M245 98h80" stroke="#8a5a35" stroke-width="6"/><ellipse cx="285" cy="80" rx="70" ry="10" fill="none" stroke="#e6c79a" stroke-width="2" opacity=".7"/></g><path d="M160 110q50-30 80-28" stroke="#a8b3cf" stroke-dasharray="3 5" fill="none"/></svg>`}
+function semIcon(k){if(k==="origini")return `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="10" fill="#4f7fb8"/><path d="M20 10a10 10 0 0 0 0 20z" fill="#203a62"/><line x1="5" y1="20" x2="35" y2="20" stroke="#f0ece4" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="8" r="3" fill="#c9c3b8"/></svg>`;return k==="luce"
+ ?`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30h32M4 30V6" stroke="#a8b3cf" stroke-width="2"/><path d="M6 14h7l3 9 3-9h15" fill="none" stroke="#f0b43a" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+ :`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="14" width="32" height="12" rx="2" fill="#2c3760"/><path d="M8 14v12M12 14v12" stroke="#3d7be0" stroke-width="2"/><path d="M19 14v12" stroke="#4cc38a" stroke-width="3"/><path d="M27 14v12" stroke="#e0b020" stroke-width="2"/><path d="M32 14v12" stroke="#ef6b5b" stroke-width="2"/></svg>`}
+function semCard(key){const k=key.replace(/\d$/,""),lv=+key.slice(-1),s=SEM[k],c=s.lv[lv-1];
+ return `<div class="card fade notes"><div class="row">${semIcon(k)}<div><p class="mu sm" style="margin:0">Appunti dal seminario · ${esc(s.name)} ${lv}</p><h3 style="margin:0">${esc(c.t)}</h3></div></div>
+ ${c.pts.map(([h,t])=>`<p style="margin-top:10px"><strong>${esc(h)}.</strong> ${esc(t)}</p>`).join("")}<p class="hand">${esc(c.note)}</p><p class="mu sm">Gli appunti descrivono gli esiti possibili, non quello di Kalinda b.</p></div>`}
+const BAND_COL=["#3b4a7a","#3f7fa8","#4cc38a","#e0b020","#ef6b5b"];
+function dot(t){return `<span class="dot" style="background:${t.color}"></span>`}
+
+/* ------------------------------------------------------------ dadi 3D */
+const Dice=(()=>{
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]};
+ const cen=(V,f)=>{let c=[0,0,0];for(const i of f){c[0]+=V[i][0];c[1]+=V[i][1];c[2]+=V[i][2]}return c.map(x=>x/f.length)};
+ function poly(V,F){F=F.map(f=>{const n=cross(sub(V[f[1]],V[f[0]]),sub(V[f[2]],V[f[0]]));return dot(n,cen(V,f))<0?f.slice().reverse():f});
+  const N=F.map(f=>norm(cross(sub(V[f[1]],V[f[0]]),sub(V[f[2]],V[f[0]]))));return {V,F,N}}
+ function d20(){const p=(1+Math.sqrt(5))/2,V=[];
+  for(const a of[-1,1])for(const b of[-1,1]){V.push([0,a,b*p]);V.push([a,b*p,0]);V.push([b*p,0,a])}
+  const s=Math.hypot(1,p);const W=V.map(v=>v.map(x=>x/s));const F=[];
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++){const d=(a,b)=>Math.hypot(...sub(V[a],V[b]));if(Math.abs(d(i,j)-2)<1e-6&&Math.abs(d(j,k)-2)<1e-6&&Math.abs(d(i,k)-2)<1e-6)F.push([i,j,k])}
+  return poly(W,F)}
+ function d10(){const h=1,a=h*(1-Math.cos(Math.PI/5))/(1+Math.cos(Math.PI/5)),r=0.95,V=[[0,0,h],[0,0,-h]];
+  for(let k=0;k<5;k++){const t=2*Math.PI*k/5;V.push([r*Math.cos(t),r*Math.sin(t),a])}
+  for(let k=0;k<5;k++){const t=2*Math.PI*k/5+Math.PI/5;V.push([r*Math.cos(t),r*Math.sin(t),-a])}
+  const U=k=>2+(k%5),L=k=>7+(k%5),F=[];
+  for(let k=0;k<5;k++){F.push([0,U(k),L(k),U(k+1)]);F.push([1,L(k),U(k+1),L(k+1)])}
+  return poly(V,F)}
+ const G={d20:d20(),d10:d10()};
+ const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+ const qax=(ax,an)=>{const s=Math.sin(an/2);return [Math.cos(an/2),ax[0]*s,ax[1]*s,ax[2]*s]};
+ const qrot=(q,v)=>{const p=qmul(qmul(q,[0,v[0],v[1],v[2]]),[q[0],-q[1],-q[2],-q[3]]);return [p[1],p[2],p[3]]};
+ function target(n){const z=[0,0,1];let ax=cross(n,z);const l=Math.hypot(...ax);let q;
+  if(l<1e-6)q=dot(n,z)>0?[1,0,0,0]:qax([1,0,0],Math.PI);else q=qax(norm(ax),Math.acos(clamp(dot(n,z),-1,1)));
+  return qmul(qax(z,(Math.random()-.5)*1.2),q)}
+ function hexrgb(h){h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+ const L=norm([-.45,.55,1]);
+ let raf=0;
+ function roll(specs,onDone){
+  const cv=document.getElementById("dice"),dpr=Math.min(window.devicePixelRatio||1,3);
+  const W=cv.clientWidth||340,H=260;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  const n=specs.length,size=Math.min(52,W/(n*2.6));
+  const dice=specs.map((s,i)=>{const g=G[s.type];const faces=s.type==="d20"?20:10;
+   const fi=(s.value-1)%faces;return {...s,g,fi,qT:target(g.N[fi]),ax:norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),spin:8+Math.random()*6,
+   fx:W*(i+1)/(n+1),fy:H*0.52,sx:-60-Math.random()*80,sy:H*0.2+Math.random()*40,rgb:hexrgb(s.color||"#d9dee8")}});
+  const T=1700,t0=performance.now();cancelAnimationFrame(raf);clearTimeout(roll.fb);let done=false;
+  roll.fb=setTimeout(()=>{if(!done)frame(t0+T)},T+500);
+  function frame(now){if(done)return;const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3),e2=1-Math.pow(1-t,2);
+   c.clearRect(0,0,W,H);
+   for(const d of dice){const x=d.sx+(d.fx-d.sx)*e2;const b=Math.abs(Math.sin(t*Math.PI*3.2))*H*0.28*Math.pow(1-t,1.6);const y=d.fy-b;
+    c.fillStyle="rgba(0,0,0,.45)";c.beginPath();c.ellipse(x,d.fy+size*0.95,size*(0.9-0.3*b/H),size*0.22,0,0,7);c.fill();
+    const q=qmul(d.qT,qax(d.ax,d.spin*(1-e)));const V=d.g.V.map(v=>qrot(q,v));
+    const items=d.g.F.map((f,k)=>{const nn=qrot(q,d.g.N[k]);return {f,k,nn,z:cen(V,f)[2]}}).filter(o=>o.nn[2]>0).sort((a,b)=>a.z-b.z);
+    const P=v=>{const s=1/(1-v[2]*0.12);return [x+v[0]*size*s,y-v[1]*size*s]};
+    for(const o of items){const sh=0.42+0.58*Math.max(0,dot(o.nn,L));c.beginPath();o.f.forEach((i,j)=>{const p=P(V[i]);j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();
+     c.fillStyle=`rgb(${d.rgb.map(v=>Math.round(v*sh)).join(",")})`;c.fill();c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=1;c.stroke();
+     if(o.nn[2]>0.3){const cc=P(cen(V,o.f));const lum=(d.rgb[0]*.3+d.rgb[1]*.59+d.rgb[2]*.11)*sh;const label=String(o.k+1);
+      c.fillStyle=lum>140?"#14182a":"#ffffff";c.font=`700 ${Math.round(size*(d.type==="d20"?0.34:0.4)*(0.55+0.45*o.nn[2]))}px system-ui,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(label,cc[0],cc[1])}}}
+   if(t<1)raf=requestAnimationFrame(frame);else{done=true;clearTimeout(roll.fb);onDone&&onDone()}}
+  raf=requestAnimationFrame(frame)}
+ return {roll}
+})();
+
+function rollDice(specs,{msg}={}){return new Promise(res=>{
+ const ov=document.getElementById("ov"),lab=document.getElementById("dlabels"),nx=document.getElementById("dnext"),m=document.getElementById("dmsg");
+ ov.classList.remove("hide");nx.classList.add("hide");m.textContent="";
+ lab.innerHTML=specs.map(s=>`<div>${esc(s.label)}<strong>·</strong></div>`).join("");
+ Dice.roll(specs,()=>{lab.innerHTML=specs.map(s=>`<div>${esc(s.label)}<strong>${s.value}</strong>${s.note?`<span>${esc(s.note)}</span>`:""}</div>`).join("");
+  m.innerHTML=msg||"";nx.classList.remove("hide");nx.onclick=()=>{ov.classList.add("hide");res()}})})}
+
+/* ------------------------------------------------------------ rendering */
+const app=document.getElementById("app");
+function teamBtn(t,i,act,extra="",dis=false,note=""){return `<button data-a="${act}" data-i="${i}" class="${extra}" ${dis?"disabled":""}><span class="row">${dot(t)}<span>Team ${esc(t.name)}${note?`<br><span class="mu sm">${note}</span>`:""}</span></span></button>`}
+function calNote(t){return isCal(t)?`strumenti calibrati fino a A${year(t.calUntil)}-T${tri(t.calUntil)}`:""}
+function evBox(){if(!S.ev||S.ev.r!==S.round)return "";const e=EVT[S.ev.k],f=S.teams[firstTeam()];
+ return `<div class="card evcard"><p class="mu sm" style="margin:0">Evento del round · pescato dal Team ${esc(f.name)}</p><h3 style="margin:4px 0"><span class="pill">${e.tipo}</span> ${esc(e.name)}</h3><p class="sm" style="margin:0"><strong>${CHI[e.chi]}:</strong> ${esc(e.desc)}</p></div>`}
+function teamStatus(){const f=firstTeam();return `<div class="card"><h3>Questo round</h3><p class="sm" style="margin-bottom:6px">Turni, sempre in quest'ordine: ${S.teams.map(t=>esc(t.name)).join(" → ")} · fino a 3 azioni diverse per team<br>Evento pescato dal Team ${dot(S.teams[f])} <strong>${esc(S.teams[f].name)}</strong></p>${S.teams.map(t=>`<div class="row" style="padding:3px 0;align-items:flex-start">${dot(t)}<span class="sm">${esc(t.name)}: ${canObs(t)?"può osservare":"ha osservato"}${canSpace(t)?" · <strong>posto al Telescopio spaziale</strong>":""}${t.calRound===S.round?" · ha provato a calibrare":""}${semCount(t)?" · ha seguito un seminario":""}${calNote(t)?`<br><span class="mu">${calNote(t)}</span>`:""}</span></div>`).join("")}</div>`}
+function header(){const r=S.round;let tr="";for(let i=1;i<=NR;i++)tr+=`<span class="${i<=r?"on":""} ${i%4===0?"conf":""}"></span>`;
+ return `<div class="top"><div class="row sp"><div><span class="pill">Anno ${year(r)} · T${tri(r)}</span> <span class="pill">Round ${r} di ${NR}</span></div><span class="row" style="gap:6px">${meBadge()}<button class="ghost ctr" data-a="menu" aria-label="Menu" style="min-width:48px">☰</button></span></div><div class="track">${tr}</div>${connLine()}</div>`}
+function gauge(lo,hi,q){const segs=BAND_COL.map(c=>`<i style="background:${c}"></i>`).join("");
+ const l=lo/20*100,w=Math.max(2.5,(hi-lo)/20*100);
+ const scale=q&&q.signed?`<span>0</span><span>${q.signed[0]} · ${q.signed[1]} (10) · ${q.signed[2]}</span><span>20</span>`:`<span>0</span><span>Assente · Bassa · Media · Alta · Molto alta</span><span>20</span>`;
+ return `<div class="gauge">${q&&q.signed?`<i style="background:#3f7fa8"></i><i style="background:#4cc38a"></i><i style="background:#3f7fa8"></i>`:segs}<b style="left:${l}%;width:${w}%"></b></div><div class="gscale">${scale}</div>`}
+function semBoard(){const y=year(S.round);return `<div class="card"><h3>Seminari dell'anno ${y}</h3>${Object.keys(SEM).map(k=>{const st=semState(k),h=semHeld();
+ const lab={open:"aperto",closed:"tenuto",cut:"cancellato"}[st];
+ return `<div class="row" style="padding:3px 0"><span class="pill" style="min-width:84px;text-align:center">${lab}</span><span class="sm">${esc(SEM[k].name)}${st==="closed"?` · tenuto nel T${tri(h[k])}`:""}</span></div>`}).join("")}<p class="mu sm" style="margin-top:6px">Un seminario per tema all'anno: ognuno riceve il livello successivo a quello che ha già.</p>${semLimit()<99?`<p class="mu sm">Tagli alla ricerca: al massimo 2 seminari quest'anno.</p>`:""}</div>`}
+function probStatus(p){if(p==="P0"||p==="P1")return "ipotesi scoperte dall'inizio";if(!S.opened[p])return "coperta";return `aperta nel round ${S.opened[p]} · ipotesi scoperte`}
+
+/* misure possibili per un team in questo round */
+function mOptions(t,i){const o=[];
+ if(canObs(t))o.push({k:"obs",instr:"terrestre",label:"Osservazione col Telescopio terrestre",note:"è l'azione Osservare (una a round)"});
+ if(canSpace(t))o.push({k:"space",instr:"spaziale",label:"Telescopio spaziale",note:"posto vinto con il proposal; non serve il tiro di controllo"});
+ if(evFor("survey",i)&&!evUsed("survey",i))o.push({k:"survey",instr:"spaziale",label:"Gratis: un canale 5-12 dallo spazio",note:"Dati della grande survey · non conta come azione"});
+ return o}
+const R={
+home(){const saved=load();
+ return `<div class="hero fade">${heroSVG()}</div><h1>La Natura</h1><p class="mu">Kalinda b · Scenario 0, Prototipo ${VERSION}. Questa app custodisce la verità sul pianeta: risponde alle misure e tira i dadi. La verità si scopre solo alla fine.</p>
+ <div class="col">${saved&&!saved.ended?`<button class="pri wide" data-a="resume">Riprendi la partita (round ${saved.round})</button>`:""}<button class="${saved&&!saved.ended?"":"pri"} wide ctr" data-a="setup">Nuova partita</button></div>
+ <p class="mu sm" style="margin-top:16px">La partita si salva da sola su questo dispositivo.</p>`},
+setup(){const n=ui.n||3;const cols=ui.cols||[0,1,2,3],names=ui.names||[];
+ return `<h2>Nuova partita</h2><div class="card"><label class="lab">Quanti team?</label><div class="row">${[2,3,4].map(k=>`<button class="ctr ${k===n?"sel":""}" style="flex:1" data-a="nteams" data-i="${k}">${k}</button>`).join("")}</div>
+ <p class="mu sm" style="margin-top:10px">L'ordine qui sotto è l'ordine dei turni: sedetevi in senso orario così. Il Team 1 inizia ogni round.</p>
+ ${Array.from({length:n},(_,i)=>{const d=TEAM_DEF[cols[i]];return `<div style="margin-top:10px"><label class="lab">${dot(d)} Team ${i+1}</label><div class="row" style="gap:6px;margin-bottom:6px">${TEAM_DEF.map((c,k)=>`<button class="ctr ${k===cols[i]?"sel":""}" style="flex:1;padding:8px 4px" data-a="tcol" data-i="${i}" data-v="${k}">${dot(c)}<span class="sm">${c.name}</span></button>`).join("")}</div><input type="text" id="tn${i}" value="${esc(names[i]!=null&&names[i]!==""?names[i]:d.name)}" placeholder="${d.name}" maxlength="18"></div>`}).join("")}
+ <label class="lab">Codice del pianeta (facoltativo)</label><input type="text" id="code" placeholder="Lascia vuoto per un pianeta nuovo" autocapitalize="characters" maxlength="8"><p class="mu sm" style="margin-top:6px">Con lo stesso codice si rigioca lo stesso pianeta.</p></div>
+ <button class="pri wide" data-a="start">Crea Kalinda b</button><p></p><button class="ghost wide ctr" data-a="go" data-s="home">Indietro</button>`},
+table(){if(!S.ev||S.ev.r!==S.round)return R.evento();
+ return header()+turnCard()+bonusBox()+evBox()+`
+ <div class="col" style="margin-top:12px"><button class="pri wide" data-a="mstart">Misura</button>
+ <div class="grid2"><button data-a="cstart">Calibra</button><button data-a="pstart">Valuta i proposal</button></div>
+ <div class="grid2"><button data-a="sstart">Seminario</button><button data-a="go" data-s="books">${ME&&ME.mode==="online"?"Il vostro quaderno":"Quaderni dei team"}</button></div>
+ <button class="wide" data-a="cbopen">${cbLabel()}</button>
+ <button class="wide" data-a="avopen" data-i="table">Avanzamento scientifico · ${S.teams.map((t,i)=>esc(t.name)+" "+(RP()[i]||0)).join(" · ")}</button>
+ ${nextBtn()}</div>
+ ${teamStatus()}${semBoard()}<div class="card"><h3>Carte problema</h3>${Object.keys(PROB).map(p=>{const vis=p==="P0"||p==="P1"||S.opened[p];return `<div class="row" style="padding:4px 0;align-items:flex-start"><span class="pill" style="min-width:40px;text-align:center">${p}</span><span class="${vis?"":"mu"}">${vis?esc(PROB[p].t):"Coperta"}<br><span class="mu sm">${probStatus(p)}</span></span></div>`}).join("")}</div>`},
+evento(){const f=S.teams[firstTeam()];
+ return header()+`<div class="card fade"><p class="mu sm" style="margin:0">Inizio del round ${S.round} · A${year(S.round)}-T${tri(S.round)}</p><h2 style="margin:6px 0">${dot(f)} Il Team ${esc(f.name)} pesca una carta Evento</h2><p class="mu">L'evento lo pesca ogni round un team diverso, a giro (l'ordine dei turni invece non cambia: inizia sempre il Team ${esc(S.teams[0].name)}). Leggete la carta ad alta voce e toccatela qui sotto: l'app applicherà da sola i suoi effetti sulle misure.</p></div>
+ <div class="col">${Object.keys(EVT).filter(k=>!(S.evDone||[]).includes(k)).map(k=>`<button data-a="evpick" data-i="${k}"><span class="pill">${EVT[k].tipo}</span> <strong>${esc(EVT[k].name)}</strong><br><span class="mu sm">${CHI[EVT[k].chi]}: ${esc(EVT[k].desc)}</span></button>`).join("")}</div>`},
+measure(){const m=ui.m;
+ if(m.step===0)return header()+`<h2>Chi misura?</h2><div class="col">${S.teams.map((t,i)=>{const n=mOptions(t,i).length;return teamBtn(t,i,"mteam","",!n,n?"":"nessuna misura disponibile in questo round")}).join("")}</div><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`;
+ const t=S.teams[m.team];
+ if(m.step===1)return header()+`<h2>Che misura fa il Team ${esc(t.name)}?</h2><div class="col">${mOptions(t,m.team).map(o=>`<button data-a="mmode" data-i="${o.k}"><span class="row">${instrIcon(o.instr)}<span>${o.label}<br><span class="mu sm">${o.note}</span>${isCal(t)?`<br><span class="pill">calibrato</span>`:""}</span></span></button>`).join("")}</div><p></p><button class="ghost wide ctr" data-a="mback">Indietro</button>`;
+ if(m.step===2){const list=m.mode==="star"?["lumstar"]:Object.keys(Q).filter(k=>Q[k].instr.includes(m.instr)&&(!m.second||k!==m.q||Q[k].spectral));
+  return header()+`<h2>${m.second?"Seconda grandezza (Campagna combinata)":"Che cosa misura?"}</h2><p class="mu">${INSTR[m.instr]}</p><div class="col">${list.map(k=>`<button data-a="${Q[k].spectral?"mspec":"mq"}" data-i="${k}">${esc(Q[k].name)}${Q[k].spectral?`<br><span class="mu sm">scegli poi il canale di frequenza</span>`:""}</button>`).join("")}</div><p></p><button class="ghost wide ctr" data-a="mback">Indietro</button>`}
+ if(m.step===6){const lo=m.mode==="survey"?5:1,hi=m.instr==="terrestre"?4:NCH,dop=m.doppio&&!m.second;
+  return header()+`<h2>In quale canale?</h2><p class="mu">Lo spettro va dalle onde corte (canale 1) alle lunghe (canale ${NCH}). ${m.instr==="terrestre"?"Il Telescopio terrestre arriva solo ai canali 1-4.":m.mode==="survey"?"Dati della survey: canali 5-12.":"Il Telescopio spaziale vede tutti i canali."}</p>${dop?`<p><strong>Doppio rivelatore:</strong> la misura legge anche il canale successivo.</p>`:""}
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${Array.from({length:NCH},(_,j)=>j+1).map(c=>{const max=hi-(dop?1:0);const ok=c>=lo&&c<=max&&!(m.second&&m.q==="spettro"&&(c===m.ch||(m.doppio&&c===m.ch+1)));return `<button class="ctr" data-a="mch" data-i="${c}" ${ok?"":"disabled"} style="font-size:20px;font-weight:700">${dop&&ok?`${c}+${c+1}`:c}</button>`}).join("")}</div><p></p><button class="ghost wide ctr" data-a="mback">Indietro</button>`}
+ if(m.step===3)return header()+`<div class="card fade" style="text-align:center"><h2>Passate il telefono al Team ${esc(t.name)}</h2><p class="mu">Il risultato è privato: solo chi ha misurato deve vederlo.</p><span class="dot" style="background:${t.color};width:40px;height:40px"></span><p></p><button class="pri wide" data-a="mreveal">Siamo il Team ${esc(t.name)}: mostra</button></div>`;
+ if(m.step===4){const free=evFor("software",m.team);const canDeep=m.res.some(r=>r.e>deepMin(m.instr));
+  return header()+`<p class="mu sm">Team ${esc(t.name)} · ${INSTR[m.instr]} · A${year(S.round)}-T${tri(S.round)}${m.deep?` · analisi profonda ×${m.deep}`:""}</p>`+m.res.map(r=>{const q=Q[r.q];
+  return `<div class="card fade"><h3>${esc(q.name)}${q.spectral?` · canale ${r.ch}`:""}</h3>
+  <div class="big">${r.lo===r.hi?`esattamente ${r.lo}`:`${r.lo} – ${r.hi}`}</div>${gauge(r.lo,r.hi,q)}
+  <p class="mu sm" style="margin-top:12px">${q.spectral?`Disegnate la barra sulla scheda dello spettro, nella colonna del canale ${r.ch}, e scrivete accanto A${year(S.round)}-T${tri(S.round)}.`:`Disegnate la barra sulla scheda di questa grandezza, nella colonna A${year(S.round)}-T${tri(S.round)}.`}</p></div>`}).join("")+`
+  ${canDeep?`<button class="wide" data-a="mdeep">Analisi profonda: ${free?"gratis (Nuovo software)":"pagate 1 fondo"}<br><span class="mu sm">L'incertezza scende di un passo (per esempio da ±3 a ±2). Ripetibile. Un'anomalia dello strumento resta.</span></button><p></p>`:""}
+  <button class="pri wide" data-a="mdone">Nascondi e continua</button>`}
+ if(m.step===5){return header()+`<div class="card fade"><h3>Misura saltata</h3><p>${esc(m.fail)}</p><p class="mu sm">Il tiro di controllo è andato male: l'azione è spesa.</p></div><button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`}
+},
+discover(){const d=ui.discQ[ui.discI],p=d.p,last=ui.discI>=ui.discQ.length-1,ts=d.teams.map(i=>S.teams[i]);return header()+`<div class="card alert fade"><p class="mu sm">Scoperta!${ui.discQ.length>1?` (${ui.discI+1} di ${ui.discQ.length})`:""}</p><h2>Si apre la carta ${p}</h2><p><strong>${esc(PROB[p].t)}</strong></p><p>${ts.map(t=>`${dot(t)} Team ${esc(t.name)}`).join(" e ")} ${ts.length>1?"l'hanno aperta insieme: ognuno guadagna":"l'ha aperta: gira la carta problema, la legge ad alta voce e guadagna"} 2 reputazione (l'app la segna sul tracciato Avanzamento scientifico).${d.why?` <span class="mu">${d.why}</span>`:""} Scoprite subito anche le sue carte ipotesi: si potranno pubblicare alla prossima Conferenza.</p></div>${last?`<button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`:`<button class="pri wide" data-a="discnext">Avanti: c'è un'altra scoperta</button>`}`},
+avanz(){RP();return header()+`<h2>Avanzamento scientifico</h2><p class="mu">La reputazione è pubblica: muovete le pedine sul tracciato. L'app segna da sola le scoperte (+2), i seminari organizzati con almeno un altro team (+1) e il Telescopio della collaborazione; qui segnate pubblicazioni, citazioni e consenso della Conferenza. Bonus a 4, 8 e 12.</p><div class="col">${S.teams.map((t,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><span>${dot(t)} <strong>Team ${esc(t.name)}</strong></span><span style="font-size:28px;font-weight:700">${S.rep[i]}</span></div><div class="grid2" style="margin-top:8px"><button data-a="rp" data-i="${i}" data-v="pub">+1 pubblicazione</button><button data-a="rp" data-i="${i}" data-v="cit">+1 citazione</button><button data-a="rp" data-i="${i}" data-v="cons">+1 consenso</button><button class="ghost" data-a="rp" data-i="${i}" data-v="minus">−1 correggi</button></div><p class="mu sm" style="margin:6px 0 0">Bonus: ${[4,8,12].map(th=>(S.bonusGot[i].includes(th)?"✓ ":"")+th).join(" · ")}</p></div>`).join("")}</div>${bonusBox()}<p></p><button class="pri wide" data-a="go" data-s="${ui.avFrom||"table"}">Indietro</button>`},
+collab(){const C=CB(),goal=cbGoal(),tot=cbTot();
+ if(!C.built)return header()+`<h2>Telescopio della collaborazione</h2><p class="mu">Un telescopio terrestre di ultima generazione, costruito insieme. Nel vostro turno, come <strong>azione bonus</strong> (non conta tra le 3 azioni), potete versare uno o più fondi. A ${goal} fondi il telescopio è pronto: ogni team prende 2 reputazione e 2 fondi, e dal round dopo fa <strong>3 misure pubbliche a round</strong>, precise (±1).</p>
+ <div class="card"><h3>${tot} / ${goal} fondi</h3><div style="height:12px;border-radius:6px;background:#2c3760;overflow:hidden"><div style="height:100%;width:${Math.min(100,tot/goal*100)}%;background:#e0b020"></div></div>
+ <div class="col" style="margin-top:12px">${S.teams.map((t,i)=>`<div class="row" style="justify-content:space-between"><span>${dot(t)} Team ${esc(t.name)} · <strong>${C.paid[i]||0}</strong></span><span class="row" style="gap:6px"><button class="ghost" data-a="cbminus" data-i="${i}" ${(C.paid[i]||0)?"":"disabled"}>−1</button><button data-a="cbplus" data-i="${i}">+1 fondo</button></span></div>`).join("")}</div></div>
+ <p class="mu sm">Mettete i fondi nella riserva e avanzate la pedina sul tracciato. Il tasto −1 serve solo a correggere un errore.</p><button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`;
+ const ord=cbOrder();
+ if(S.round<=C.built)return header()+`<div class="card fade"><h2>Il telescopio è pronto!</h2><p>Ogni team prende <strong>2 reputazione e 2 fondi</strong> dalla riserva.</p><p>Dal prossimo round fa 3 misure pubbliche a round. Le sceglie a turno un team, in ordine di contributo: ${ord.map(i=>esc(S.teams[i].name)+" ("+(C.paid[i]||0)+")").join(" → ")}.</p></div><button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`;
+ const ci=cbChooser(),ct=S.teams[ci],R0=C.res[S.round];
+ if(R0)return header()+`<p class="mu sm">Telescopio della collaborazione · A${year(S.round)}-T${tri(S.round)} · scelte dal Team ${esc(S.teams[R0.by].name)} · <strong>misure pubbliche</strong></p>`+R0.res.map(r=>{const q=Q[r.q];return `<div class="card fade"><h3>${esc(q.name)}${q.spectral?` · canale ${r.ch}`:""}</h3><div class="big">${r.lo===r.hi?`esattamente ${r.lo}`:`${r.lo} – ${r.hi}`}</div>${gauge(r.lo,r.hi,q)}</div>`}).join("")+`<p class="mu sm">Tutti i team le disegnano sul proprio Plot: sono già nei quaderni di tutti.</p>${(ui.cb&&ui.cb.disc&&ui.cb.disc.length)?`<button class="pri wide" data-a="cbdisc">Avanti: c'è una scoperta!</button>`:`<button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`}`;
+ const opts=["lum","lumstar","transiti","osc","spettro1","spettro2","spettro3","spettro4"],sel=(ui.cb&&ui.cb.sel)||[];
+ return header()+`<h2>Telescopio della collaborazione</h2><p>${dot(ct)} Questo round sceglie il <strong>Team ${esc(ct.name)}</strong>. Scegliete 3 misure diverse: i risultati saranno pubblici.</p><p class="mu sm">Ordine di scelta: ${ord.map(i=>esc(S.teams[i].name)).join(" → ")}, poi si ricomincia.</p><div class="col">${opts.map(k=>{const on=sel.includes(k);const nm=k.startsWith("spettro")?"Spettro · canale "+k.slice(7):Q[k].name;return `<button class="${on?"sel":""}" data-a="cbsel" data-i="${k}">${esc(nm)}${on?" · scelta":""}</button>`}).join("")}</div><p></p><button class="pri wide" data-a="cbgo" ${sel.length===3?"":"disabled"}>Misura (${sel.length}/3)</button><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Torna al tavolo</button>`},
+calib(){
+ return header()+`<h2>Chi calibra?</h2><p class="mu">Tiro di un d10: con 2 o più gli strumenti del team restano calibrati per 4 trimestri, compreso questo. Le anomalie scendono da ±2 a ±1. Girate il segnalino “Strumento calibrato”.</p><div class="col">${S.teams.map((t,i)=>i!==(S.turn||0)?"":teamBtn(t,i,"cteam","",!canCal(t),canCal(t)?"":(isCal(t)?calNote(t):"ha già provato in questo round"))).join("")}</div><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`},
+sem(){const s=ui.s,y=year(S.round),cost=evOn("fondiuni")?0:1;
+ if(s.step===0)return header()+`<h2>Seminario</h2><p class="mu">Un team <strong>organizza</strong> il seminario nel suo turno: ${evOn("scuola")?"in questo round non usa azioni (Scuola estiva)":"usa 1 azione"} e non paga fondi. Subito dopo ogni altro team può <strong>unirsi</strong>: ${cost?"paga 1 fondo":"non paga (Fondi all'università)"} e non usa azioni, anche fuori turno. I partecipanti leggono subito le carte del seminario, ognuno quella del suo livello (1 → 2 → 3). Poi il tema è chiuso fino all'anno dopo. Al massimo un seminario a round per team. Chi organizza prende 1 reputazione, ma solo se si unisce almeno un altro team.</p>${semBoard()}<p class="lab">Chi organizza?</p><div class="col">${S.teams.map((t,i)=>{const ok=canSemTeam(t)&&(semCount(t)<1||evFor("postdoc",i));return teamBtn(t,i,"steam","",!ok,ok?"":semCount(t)?"ha già un seminario in questo round (serve Post doc)":"nessun seminario disponibile per questo team")}).join("")}</div><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`;
+ const t=S.teams[s.team];
+ if(s.step===1)return header()+`<h2>Quale seminario?</h2><p class="mu">Organizza il Team ${esc(t.name)}</p>
+  <div class="col">${Object.keys(SEM).map(k=>{const lv=semLevel(t,k),st=semState(k),ok=semAvail(t,k);
+   const note=!lv?"avete già tutti e tre i livelli":semThisYear(t,k)?"già seguito quest'anno":st==="closed"?"già tenuto quest'anno":st==="cut"?"cancellato per i tagli":"aperto";
+   return `<button data-a="stheme" data-i="${k}" ${ok?"":"disabled"}><span class="row">${semIcon(k)}<span>${esc(SEM[k].name)}${lv?` ${lv}`:""}<br><span class="mu sm">${note}</span></span></span></button>`}).join("")}</div><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`;
+ if(s.step===2){const others=S.teams.map((u,i)=>i).filter(i=>i!==s.team);
+  return header()+`<div class="card fade"><h2>${esc(SEM[s.k].name)}</h2><p>Organizza il Team ${esc(t.name)}: ${evOn("scuola")?"nessuna azione (Scuola estiva)":"1 azione"}, nessun fondo. Se si unisce almeno un altro team, prende 1 reputazione.</p><p class="mu sm">Chi si unisce? Ogni team decide ora, anche se ha già giocato il suo turno o deve ancora giocarlo. Unirsi costa ${cost?"1 fondo":"niente (Fondi all'università)"} e nessuna azione.</p></div>
+  <div class="col">${others.map(i=>{const u=S.teams[i],ok=semAvail(u,s.k)&&(semCount(u)<1||evFor("postdoc",i)),on=s.join.includes(i);
+   const why=!semLevel(u,s.k)?"ha già tutti i livelli":semThisYear(u,s.k)?"già seguito quest'anno":semCount(u)?"ha già un seminario in questo round":"";
+   return `<button class="${on?"sel":""}" data-a="sjoin" data-i="${i}" ${ok?"":"disabled"}><span class="row">${dot(u)}Team ${esc(u.name)}${ok?(on?" · si unisce":""):` · ${why}`}</span></button>`}).join("")}</div><p></p>
+  <button class="pri wide" data-a="spay">${cost&&s.join.length?`Pagato ${s.join.length} fond${s.join.length>1?"i":"o"}: si parte`:"Si parte"}</button><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`}
+ return header()+`<div class="card fade"><h2>${esc(SEM[s.k].name)}: si legge</h2><p class="mu">Leggete le carte ora, nel turno del Team ${esc(t.name)}: ognuno quella del suo livello, e chi ha lo stesso livello se la passa.</p>${s.queue.map((ti,j)=>`<div class="row" style="padding:4px 0">${dot(S.teams[ti])}<span>Team ${esc(S.teams[ti].name)} → carta <strong>${esc(SEM[s.k].name)} ${s.keys[j].slice(-1)}</strong>${ti===s.team?" (organizza)":""}</span></div>`).join("")}<p class="sm">${s.orgRep?`Il Team ${esc(t.name)} prende <strong>1 reputazione</strong> per aver organizzato: l'app l'ha già segnata, muovete la pedina.`:`Nessun altro team si è unito: il Team ${esc(t.name)} non prende reputazione.`}</p><p class="mu sm">Mettete il gettone “Seminario tenuto” su questo tema.</p></div>${(s.disc||[]).length?`<button class="pri wide" data-a="sdisc">Avanti: c'è una scoperta!</button>`:`<button class="pri wide" data-a="go" data-s="table">Torna al tavolo</button>`}`},
+proposal(){const p=ui.p;
+ return header()+`<h2>Valutazione dei proposal</h2><p class="mu">Segnate chi ha presentato un proposal in questo round e quanti fondi ha speso. ${evOn("tempo")?"Tempo extra: ci sono 2 posti al Telescopio spaziale.":"C'è 1 posto al Telescopio spaziale."}</p>
+ ${S.teams.map((t,i)=>{const e=p[i];return `<div class="card"><button class="wide ${e.on?"sel":""}" data-a="pon" data-i="${i}"><span class="row">${dot(t)}Team ${esc(t.name)} ${e.on?"· ha proposto":""}</span></button>
+ ${e.on?`<label class="lab">Fondi spesi (+2 per fondo)</label><div class="row">${[0,1,2].map(f=>`<button class="ctr ${e.f===f?"sel":""}" style="flex:1" data-a="pf" data-i="${i}" data-v="${f}">${f}</button>`).join("")}</div>`:""}</div>`}).join("")}
+ <button class="pri wide" data-a="proll" ${p.some(e=>e.on)?"":"disabled"}>Tira i d20</button><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Annulla</button>`},
+books(){if(ui.bt==null)return header()+`<h2>Quaderni dei team</h2><p class="mu">${ME&&ME.mode==="online"?"Il quaderno del vostro team: le misure le vedete solo voi.":"Ogni quaderno è privato: apritelo solo per il vostro team."}</p><div class="col">${S.teams.map((t,i)=>ME&&ME.mode==="online"&&!mine(i)?"":teamBtn(t,i,"bteam")).join("")}</div><p></p><button class="ghost wide ctr" data-a="go" data-s="table">Indietro</button>`;
+ const t=S.teams[ui.bt];const by={};t.log.forEach(e=>{(by[e.q]=by[e.q]||[]).push(e)});
+ const plots=Object.keys(Q).filter(k=>by[k]).map(k=>{const es=by[k];const sp=!!Q[k].spectral,nx=sp?NCH:NR,cw=320/nx,seen={};const bars=es.map(e=>{const col=sp?e.ch:e.r;const j=seen[col]=(seen[col]||0)+1;const x=22+(col-1)*cw+cw/2+(j-1)*5-(sp?4:0),y1=110-e.hi*5,y2=110-e.lo*5;return `<line x1="${x}" x2="${x}" y1="${y1}" y2="${Math.max(y2,y1+1)}" stroke="${t.color==="#1d1f26"?"#e8ecf6":t.color}" stroke-width="4" stroke-linecap="round"/>`}).join("");
+  const grid=[0,5,10,15,20].map(v=>`<line x1="22" x2="342" y1="${110-v*5}" y2="${110-v*5}" stroke="${Q[k].signed&&v===10?"#a8b3cf":"#2c3760"}" ${Q[k].signed&&v===10?'stroke-dasharray="4 3"':""}/><text x="16" y="${114-v*5}" font-size="9" fill="#a8b3cf" text-anchor="end">${v}</text>`).join("");
+  const xs=Array.from({length:nx},(_,j)=>j+1).map(r=>`<text x="${22+(r-1)*cw+cw/2}" y="124" font-size="9" fill="#a8b3cf" text-anchor="middle">${sp?r:"T"+tri(r)}</text>`).join("");
+  return `<div class="card"><h3>${esc(Q[k].name)}</h3><p class="mu sm" style="margin:0">${sp?"Asse orizzontale: canale di frequenza":"Asse orizzontale: trimestri, 4 per anno"}</p><svg viewBox="0 0 350 130" style="width:100%" role="img" aria-label="Misure di ${esc(Q[k].name)}">${grid}${xs}${bars}</svg>
+  <table class="log">${es.map(e=>`<tr><td>A${year(e.r)}-T${tri(e.r)}${sp?` · canale ${e.ch}`:""}</td><td>${e.instr==="terrestre"?"Terrestre":e.instr==="collab"?"Collaborazione":"Spaziale"}</td><td style="text-align:right"><strong>${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`}</strong></td></tr>`).join("")}</table></div>`}).join("");
+ return header()+`<h2>Quaderno del Team ${esc(t.name)}</h2>${plots||`<p class="mu">Ancora nessuna misura.</p>`}${t.sem.length?`<h3 style="margin-top:16px">Appunti dei seminari</h3>${t.sem.map(semCard).join("")}`:""}<button class="pri wide" data-a="bclose">Chiudi il quaderno</button>`},
+conf(){const y=year(S.round),c=ui.cf;const order=confOrder().map(k=>S.teams[k]);
+ const toReveal=Object.keys(PROB).filter(p=>!S.revealed[p]&&(p==="P0"||p==="P1"||S.opened[p])); /* rimasto per le partite salvate con la regola vecchia */
+ if(c.step===0)return header()+`<div class="card fade"><h2>Conferenza dell'anno ${y}</h2><p>È il momento dei giocatori: la Natura ascolta in silenzio.</p>
+ ${toReveal.length?`<div class="card alert"><h3>Prima di iniziare</h3><p>Scoprite le carte ipotesi di: <strong>${toReveal.join(", ")}</strong>.</p></div>`:""}
+ <p><strong>Ordine delle presentazioni</strong> <span class="mu sm">(inizia chi ha fatto il d20 più alto, poi ordine dei turni)</span></p><ol>${order.map(t=>`<li>${dot(t)} Team ${esc(t.name)}</li>`).join("")}</ol>
+ <ol class="sm"><li>Iscrizione: 1 fondo (presentazioni congiunte dividono la quota).</li><li>Presentazioni nell'ordine sopra: 2 minuti a testa. Per pubblicare basta una misura a sostegno; ogni ipotesi pubblicata vale +1 reputazione.</li><li>Priorità: chi ha il preprint più vecchio su un'ipotesi la pubblica “per primo”.</li><li>Confronto delle misure dello stesso trimestre.</li><li>Dibattito libero: 5 minuti.</li><li>Falsificazione: voto sulle ipotesi contestate (senza punti in gioco).</li><li>Citazioni: 3 gettoni a testa, mai alle proprie ipotesi.</li><li>Consenso: firme + citazioni da almeno metà degli iscritti; borsa di 3 fondi e, la prima volta che quell'ipotesi è accettata, +1 reputazione a ogni firmatario.</li></ol></div>
+ <div class="card"><h3>Chi partecipa?</h3><p class="mu sm">Toccate i team iscritti (hanno pagato la quota). Le loro misure possono contare insieme per una scoperta.</p><div class="col">${S.teams.map((t,i)=>`<button class="${(c.part||[]).includes(i)?"sel":""}" data-a="cfpart" data-i="${i}"><span class="row">${dot(t)}Team ${esc(t.name)}${(c.part||[]).includes(i)?" · iscritto":""}</span></button>`).join("")}</div></div>
+ <button class="wide" data-a="avopen" data-i="conf">Segna la reputazione: pubblicazioni, citazioni, consenso</button><p></p><button class="pri wide" data-a="cfdone">Conferenza conclusa</button>`;
+ return header()+(y>=NY?`<div class="card fade"><h3>Fine della partita</h3><p>Sono passati ${NY} anni: è tempo di scoprire la verità.</p></div><button class="pri wide" data-a="greveal">Vai alla Rivelazione</button>`
+ :`<div class="card fade"><h3>Fine dell'anno ${y}</h3><p>La Natura non commenta: le risposte arriveranno solo alla fine.</p></div><button class="pri wide" data-a="newyear">Inizia l'anno ${y+1}</button>`)},
+reveal(){if(!ui.rv)return `<div class="card fade" style="text-align:center"><h2>Rivelazione</h2><p>Siete pronti a scoprire com'è fatto davvero Kalinda b?</p><button class="pri wide" data-a="rvgo">Mostra la verità</button><p></p><button class="ghost wide ctr" data-a="go" data-s="${S.ended?"home":"table"}">Non ancora</button></div>`;
+ const W=S.world;const oi={O1:0,O2:1,O3:2,O4:3}[W.O],ci={C1:0,C1b:0,C2:1,C3:2}[W.C];
+ const sol={P0:oi,P1:ci,P2:W.P2,P3:W.P3,P4:W.P4,P5:W.P5};
+ const story={O1:"Un corpo grande come Marte ha colpito Kalinda b e ne ha rovesciato l'asse. I detriti brillano ancora nell'infrarosso, ma si disperdono anno dopo anno.",O2:"Una luna massiccia, in orbita stretta, ha inclinato l'asse con le sue maree. La sua gravità fa arrivare i transiti ora in anticipo ora in ritardo.",O3:"Un gigante gassoso lontano ha catturato l'asse in una risonanza e l'ha coricato lentamente. La stella dondola sotto la sua attrazione, con un ciclo di due anni.",O4:"Kalinda b è nato così, già coricato: nessun urto, nessuna luna, nessun gigante. Le tracce mancavano perché non c'era niente da trovare."}[W.O]
+  +" "+{C1:"L'atmosfera è sottile: si vede il suolo, e la luminosità cambia con le stagioni tra il polo di ghiaccio e quello di roccia. Il lato in luce brucia, quello al buio gela.",C2:"Una coltre densa di nubi riflette la luce e sposta il calore ovunque: pianeta sempre luminoso, lato in luce e lato al buio quasi uguali.",C3:"Un oceano globale: l'acqua scura assorbe la luce, quindi il pianeta è sempre poco luminoso; di notte l'oceano restituisce il calore accumulato, e le righe dell'acqua dominano lo spettro."}[W.C];
+ const why={P2:["vulcani che liberano metano e zolfo: righe nei canali 6 e 5","una riga della stella nel canale 6, da sola","il rivelatore del Telescopio spaziale, che alza tutti i canali 5-10"][W.P2],
+  P3:[`un vulcano attivo (anidride solforosa nel canale 8) le cui ceneri oscurano il pianeta dal round ${W.t0}`,`nubi che si addensano dal round ${W.t0}; la stella resta uguale`,`la stella che si affievolisce dal round ${W.t0}: cala anche la sua luce`,`l'ottica dei telescopi terrestri che invecchia dal round ${W.t0}: dallo spazio niente oscuramento`][W.P3],
+  P4:["brillamenti a caso","una pioggia di comete ogni 5 trimestri","riflessi nei telescopi terrestri: dallo spazio nessun lampo"][W.P4],
+  P5:["un nucleo ancora caldo: calore nel canale 9 e basta","mari di lava in superficie: calore nel canale 9 e silicati fusi nel canale 10","una calibrazione termica sbagliata: il canale 9 torna normale con lo strumento calibrato"][W.P5]};
+ return `<div class="hero fade">${originSVG(W.O)}</div><h2 style="margin-top:12px">Kalinda b, com'è davvero</h2><p>${esc(story)}</p>
+ <div class="card"><h3>Le soluzioni</h3>${Object.keys(PROB).map(p=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><div class="row"><span class="pill" style="min-width:40px;text-align:center">${p}</span><strong>${esc(PROB[p].hyp[sol[p]])}</strong></div>${why[p]?`<p class="mu sm" style="margin:4px 0 0 50px">${esc(why[p])}${!S.opened[p]?" · problema mai aperto":""}</p>`:""}</div>`).join("")}</div>${cbFinal()}
+ <p class="mu sm">Punteggio: per ogni segnalino su un'ipotesi vera il valore del problema (P0 5, gli altri 3), +2 a chi l'ha pubblicata per primo; −2 per ogni segnalino su un'ipotesi falsa; più la reputazione del tracciato Avanzamento scientifico.</p>${repTable()}
+ <div class="card"><p class="mu sm">Codice del pianeta, per rigiocarlo:</p><div class="big" style="font-size:30px">${esc(S.code)}</div></div>
+ <button class="pri wide" data-a="finish">Torna all'inizio</button>`},
+menu(){return header()+`<h2>Menu</h2><div class="col"><button data-a="go" data-s="table">Torna al tavolo</button><button data-a="go" data-s="reveal">Rivelazione (fine partita)</button><button data-a="quit">Abbandona e torna all'inizio</button></div>
+ <div class="card"><p class="mu sm">Partita salvata su questo dispositivo. Prototipo ${VERSION}.</p></div>`},
+};
+function render_orig(){app.innerHTML=R[ui.screen]();window.scrollTo(0,0)}
+function go(s){ui.screen=s;render()}
+
+/* ------------------------------------------------------------ azioni */
+async function doMeasure(){const m=ui.m,ti=m.team,team=S.teams[ti];
+ if(m.mode==="obs")team.obsRound=S.round;else if(m.mode==="space"){if(team.spaceRound===S.round&&!team.spaceUsed)team.spaceUsed=true;else team.bonusUsed=true}else evUse(m.mode==="star"?"telegramma":"survey",ti);
+ if(m.doppio&&Q[m.q].spectral)evUse("doppio",ti);else m.doppio=false;
+ if(m.q2)evUse("combinata",ti);
+ save();
+ const mods={ottica:evFor("ottica",ti),turbolenza:evFor("turbolenza",ti),difettoso:evFor("difettoso",ti)};
+ const d20=rnd(20),de=d20eff(d20,mods,m.instr);const dice=[];let ok=true;
+ if(m.instr==="terrestre"){const chk=rnd(10);const auto=evFor("notte",ti);ok=auto||chk>=(evFor("maltempo",ti)?4:3);
+  dice.push({type:"d10",value:chk,label:"Controllo",color:"#d9dee8",note:ok?(auto?"riuscito (Notte limpida)":"riuscito"):"fallito"})}
+ dice.push({type:"d20",value:d20,label:"Precisione",color:team.color,note:ok?(de!==d20?`${de} con la carta · `:"")+`±${err(m.instr,de)}`.replace("±0","esatto"):""});
+ await rollDice(dice,{msg:ok?"La Natura tira il suo dado in segreto…":"Il tiro di controllo è fallito."});
+ if(!ok){m.fail=FAIL[rnd(FAIL.length)-1];m.step=5;render();return}
+ m.d20=d20;m.deep=0;m.res=measureAll(team,d20,mods);m.step=ME&&ME.mode==="online"?4:3;render()}
+function readNames(){return [0,1,2,3].map(k=>{const el=document.getElementById("tn"+k);return el?el.value.trim():(ui.names||[])[k]})}
+app.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,i=b.dataset.i;
+ const t=()=>S.teams[ui.m.team];
+ switch(a){
+ case"go":go(b.dataset.s);break;
+ case"menu":go("menu");break;
+ case"setup":ui.n=3;ui.names=null;ui.cols=[0,1,2,3];go("setup");break;
+ case"nteams":ui.names=readNames();ui.n=+i;render();break;
+ case"tcol":{ui.names=readNames();const cols=ui.cols=ui.cols||[0,1,2,3],s=+i,k=+b.dataset.v,j=cols.indexOf(k),old=cols[s];
+  const auto=x=>x==null||x===""||TEAM_DEF.some(d=>d.name===x);
+  if(j>=0&&j!==s){cols[j]=old;if(auto(ui.names[j]))ui.names[j]=TEAM_DEF[old].name}
+  cols[s]=k;if(auto(ui.names[s]))ui.names[s]=TEAM_DEF[k].name;render();break}
+ case"start":{const cols=ui.cols||[0,1,2,3];const teams=Array.from({length:ui.n||3},(_,k)=>{const d=TEAM_DEF[cols[k]];return {name:(document.getElementById("tn"+k).value.trim()||d.name),color:d.color}});newGame(teams,document.getElementById("code").value.trim());go("table");break}
+ case"resume":S=load();go("table");break;
+ case"mstart":ui.m={step:1,team:S.turn||0};go("measure");break;
+ case"mteam":ui.m.team=+i;ui.m.step=1;render();break;
+ case"mmode":{const o=mOptions(S.teams[ui.m.team],ui.m.team).find(x=>x.k===i);if(!o){go("table");break}const m=ui.m;m.mode=i;m.instr=o.instr;m.q=null;m.q2=null;m.second=false;
+  const ti=m.team;m.doppio=evFor("doppio",ti)&&!evUsed("doppio",ti);m.combinata=(i==="obs"||i==="space")&&evFor("combinata",ti)&&!evUsed("combinata",ti);
+  if(i==="star"){m.q="lumstar";m.ch=null;await doMeasure();break}
+  if(i==="survey"){m.q="spettro";m.step=6;render();break}
+  m.step=2;render();break}
+ case"mback":{const m=ui.m;if(m.second){m.second=false;m.q2=null;m.step=2;render();break}m.step=({6:2,2:1})[m.step]??m.step-1;if(m.step<1){go("table");break}render();break}
+ case"mspec":if(ui.m.second){ui.m.q2=i}else ui.m.q=i;ui.m.step=6;render();break;
+ case"mch":case"mq":{const m=ui.m;
+  if(m.second){if(a==="mq"){m.q2=i;m.ch2=null}else m.ch2=+i;await doMeasure();break}
+  if(a==="mq"){m.q=i;m.ch=null}else m.ch=+i;
+  if(m.combinata){m.second=true;m.step=2;render();break}
+  await doMeasure();break}
+ case"mreveal":ui.m.step=4;render();break;
+ case"mdeep":{const m=ui.m;m.deep=(m.deep||0)+1;const mn=deepMin(m.instr);m.res=m.res.map(r=>refine(r,Math.max(mn,r.e-1)));save();render();break}
+ case"mdone":{const m=ui.m,team=t();const disc=[];
+  const prev=team.log.slice();for(const r of m.res){const p=discovers(r,prev,team);team.log.push({r:S.round,instr:m.instr,q:r.q,ch:r.ch,lo:r.lo,hi:r.hi});if(p&&!S.opened[p]){S.opened[p]=S.round;S.revealed[p]=true;disc.push({p,teams:[m.team]});repAdd(m.team,2)}}save();
+  if(disc.length){ui.discQ=disc;ui.discI=0;go("discover")}else go("table");break}
+ case"discnext":ui.discI++;render();break;
+ case"cbopen":ui.cb={sel:[]};go("collab");break;
+ case"cbplus":{const C=CB();if(C.built)break;C.paid[+i]=(C.paid[+i]||0)+1;if(cbTot()>=cbGoal()){C.built=S.round;S.teams.forEach((t,k)=>repAdd(k,2))}save();render();break}
+ case"cbminus":{const C=CB();if(C.built)break;C.paid[+i]=Math.max(0,(C.paid[+i]||0)-1);save();render();break}
+ case"cbsel":{const s=ui.cb.sel;ui.cb.sel=s.includes(i)?s.filter(x=>x!==i):(s.length<3?s.concat([i]):s);render();break}
+ case"cbgo":{const C=CB();if(C.res[S.round]||!ui.cb||ui.cb.sel.length!==3)break;const ci=cbChooser(),ct=S.teams[ci],prev=ct.log.slice();
+  const res=ui.cb.sel.map(k=>{const q=k.startsWith("spettro")?"spettro":k,ch=q==="spettro"?+k.slice(7):null;const x=measure({calUntil:99},"spaziale",q,10,ch,{});return {q,ch,lo:x.lo,hi:x.hi}});
+  C.res[S.round]={by:ci,res};S.teams.forEach(t=>res.forEach(x=>t.log.push({r:S.round,instr:"collab",q:x.q,ch:x.ch,lo:x.lo,hi:x.hi})));
+  const disc=[];res.forEach(x=>{const p=discovers({...x,instr:"collab"},prev,ct);if(p&&!S.opened[p]&&!disc.includes(p))disc.push(p)});disc.forEach(p=>{S.opened[p]=S.round;S.revealed[p]=true;repAdd(ci,2)});
+  ui.cb.disc=disc.map(p=>({p,teams:[ci],why:"Una misura del Telescopio della collaborazione, scelta da questo team."}));save();render();break}
+ case"cbdisc":ui.discQ=ui.cb.disc;ui.discI=0;go("discover");break;
+ case"sdisc":ui.discQ=ui.s.disc;ui.discI=0;go("discover");break;
+ case"cstart":ui.c={step:0};go("calib");break;
+ case"cteam":{const team=S.teams[+i];if(!canCal(team)){go("table");break}team.calRound=S.round;save();const v=rnd(10),ok=v>=2;
+  if(ok){team.calUntil=S.round+3;save()}
+  await rollDice([{type:"d10",value:v,label:"Calibrazione",color:team.color,note:ok?"calibrato":"non calibrato"}],{msg:ok?`Strumenti calibrati fino a A${year(S.round+3)}-T${tri(S.round+3)}: anomalie ridotte a ±1.`:"La calibrazione non è riuscita."});
+  go("table");break}
+ case"sstart":ui.s={step:1,team:S.turn||0};go("sem");break;
+ case"steam":ui.s.team=+i;ui.s.step=1;render();break;
+  case"stheme":ui.s.k=i;ui.s.join=[];ui.s.step=2;render();break;
+  case"sjoin":{const j=+i,J=ui.s.join;ui.s.join=J.includes(j)?J.filter(x=>x!==j):J.concat([j]);render();break}
+  case"spay":{const k=ui.s.k,y=year(S.round);const q=[ui.s.team].concat(ui.s.join).filter(ti=>{const tm=S.teams[ti];return semAvail(tm,k)&&semCount(tm)<(evFor("postdoc",ti)?2:1)});
+   if(!q.length||q[0]!==ui.s.team){go("table");break}
+   ui.s.keys=q.map(ti=>{const tm=S.teams[ti],lv=semLevel(tm,k);tm.semY=tm.semY||{};tm.semY[k]=y;tm.semN=semCount(tm)+1;tm.semR=S.round;tm.sem.push(k+lv);return k+lv});
+   S.semHeld[y]=S.semHeld[y]||{};S.semHeld[y][k]=S.round;ui.s.queue=q;ui.s.orgRep=q.length>1;if(ui.s.orgRep)repAdd(ui.s.team,1);
+   const disc=[];if(k==="spettro")q.forEach((ti,j)=>{if(ui.s.keys[j]!=="spettro1")return;for(const p of specDiscover(S.teams[ti])){if(S.opened[p]&&S.opened[p]!==S.round)continue;let d=disc.find(x=>x.p===p);if(!d){if(S.opened[p])continue;d={p,teams:[],why:"Una misura dello spettro fatta prima del seminario, riletta dopo Spettroscopia 1, mostra una riga che non dovrebbe esserci."};disc.push(d)}d.teams.push(ti)}});
+   disc.forEach(d=>{S.opened[d.p]=S.round;S.revealed[d.p]=true;d.teams.forEach(ti=>repAdd(ti,2))});ui.s.disc=disc;save();ui.s.step=3;render();break}
+  case"sreveal":ui.s.step=4;render();break;
+
+ case"pstart":ui.p=S.teams.map(()=>({on:false,f:0,h:false}));go("proposal");break;
+ case"pon":ui.p[i].on=!ui.p[i].on;render();break;
+ case"pf":ui.p[i].f=+b.dataset.v;render();break;
+ case"ph":ui.p[i].h=!ui.p[i].h;render();break;
+ case"proll":{const slots=evOn("tempo")?2:1;let pool=ui.p.map((e,k)=>e.on?k:-1).filter(k=>k>=0),winners=[];
+  while(winners.length<slots&&pool.length){const need=slots-winners.length;
+   const rolls=pool.map(k=>({k,v:rnd(20)}));rolls.forEach(r=>{const e=ui.p[r.k];r.t=r.v+e.f*2});
+   const sorted=rolls.slice().sort((a,b)=>b.t-a.t);let msg;
+   if(sorted.length<=need){winners.push(...sorted.map(r=>r.k));pool=[]}
+   else{const cut=sorted[need-1].t;const above=sorted.filter(r=>r.t>cut),tied=sorted.filter(r=>r.t===cut);
+    if(above.length+tied.length===need){winners.push(...above.map(r=>r.k),...tied.map(r=>r.k));pool=[]}
+    else{winners.push(...above.map(r=>r.k));pool=tied.map(r=>r.k);msg="Pareggio: chi è pari ritira."}}
+   if(!msg)msg=`Al Telescopio spaziale nel prossimo round: ${winners.map(k=>"Team "+esc(S.teams[k].name)).join(", ")}.`;
+   await rollDice(rolls.map(r=>({type:"d20",value:r.v,label:S.teams[r.k].name,color:S.teams[r.k].color,note:`totale ${r.t}`})),{msg})}
+  winners.forEach(k=>{S.teams[k].spaceRound=S.round+1;S.teams[k].spaceUsed=false});save();go("table");break}
+ case"evpick":{S.ev={r:S.round,k:i,used:{}};S.evDone=[...(S.evDone||[]),i];if((S.evDone||[]).length>=Object.keys(EVT).length)S.evDone=[];
+  if(i==="tagli")S.semCut[year(S.round)]=true;
+  if(i==="guasto")S.teams.forEach(t=>{if(t.spaceRound===S.round&&!t.spaceUsed)t.spaceRound=S.round+1});
+  save();go("table");break}
+ case"endround":if(S.round%4===0){const y=year(S.round);S.confOrd=S.confOrd||{};
+  if(!S.confOrd[y]){let pool=S.teams.map((_,k)=>k),round=0,best;
+   while(true){const rolls=pool.map(k=>({k,v:rnd(20)}));const mx=Math.max(...rolls.map(r=>r.v));const top=rolls.filter(r=>r.v===mx);
+    await rollDice(rolls.map(r=>({type:"d20",value:r.v,label:S.teams[r.k].name,color:S.teams[r.k].color,note:r.v===mx?(top.length>1?"pari: si ritira":"inizia"):""})),{msg:top.length>1?`Pareggio a ${mx}: ritirano ${top.map(r=>S.teams[r.k].name).join(" e ")}.`:`Alla Conferenza inizia il Team ${S.teams[top[0].k].name}.`});
+    if(top.length===1){best=top[0].k;break}pool=top.map(r=>r.k);if(++round>20){best=pool[0];break}}
+   S.confOrd[y]=S.teams.map((_,j)=>(best+j)%S.teams.length);save()}
+  S.phase="conf";S.confBy=S.turn||0;save();ui.cf={step:0};go("conf")}else{S.round++;S.turn=0;save();go("table")}break;
+ case"cfpart":{const k=+i,P=ui.cf.part||[];ui.cf.part=P.includes(k)?P.filter(x=>x!==k):P.concat([k]);render();break}
+ case"cfdone":{const y=year(S.round),part=(ui.cf.part||[]).slice().sort((a,b)=>a-b);S.confPart=S.confPart||{};S.confPart[y]=part;
+  Object.keys(PROB).forEach(p=>{if(p==="P0"||p==="P1"||S.opened[p])S.revealed[p]=true});
+  S.pend=year(S.round)<NY?confP4(part):null;if(year(S.round)>=NY)S.ended=true;save();ui.cf.step=1;render();break}
+ case"newyear":{S.round++;S.turn=0;S.phase=null;const d=S.pend;S.pend=null;if(d&&!S.opened[d.p]){S.opened[d.p]=S.round;S.revealed[d.p]=true;d.teams.forEach(ti=>repAdd(ti,2));save();ui.discQ=[d];ui.discI=0;go("discover")}else{save();go("table")}break}
+ case"bteam":ui.bt=+i;render();break;
+ case"bclose":ui.bt=null;go("table");break;
+ case"rvgo":ui.rv=true;render();break;
+ case"avopen":ui.avFrom=i||"table";RP();go("avanz");break;
+ case"rp":{const k=+i,v=b.dataset.v;repAdd(k,v==="minus"?-1:1);save();render();break}
+ case"bonusok":S.bonusQ.shift();save();render();break;
+ case"finish":leaveG(false);break;
+ case"quit":if(b.dataset.c){S.ended=true;save();ui={screen:"home"};render()}else{b.dataset.c="1";b.textContent="Tocca di nuovo per confermare"}break;
+ }});
+
+/* ============================================================ modalità guidata su più telefoni: ogni team fa il suo turno sul suo telefono */
+let wasMine=false, syncing=false, dirty=false;
+ui.conn=true;
+function ctrl(){if(!S)return null;if(S.phase==="reveal")return "tutti";if(S.phase==="conf")return S.confBy;if(!S.ev||S.ev.r!==S.round)return firstTeam();return S.turn||0}
+function myTurn(){const c=ctrl();return c==="tutti"||mine(c)}
+
+/* ogni salvataggio va a tutti i telefoni: si scrive solo se nessun altro ha cambiato la partita nel frattempo */
+function save(){if(!ME||!NET)return;dirty=true;if(!syncing)pump()}
+async function pump(){syncing=true;
+ while(dirty){dirty=false;const base=LIVE?(LIVE._v||0):0,snap=clone(S);snap._v=base+1;S._v=base+1;let r=null;
+  try{r=await NET.transact(ME.room,cur=>(cur._v||0)===base?snap:undefined)}catch(e){console.error(e)}
+  if(r)LIVE=clone(r);
+  else{const cur=await NET.get(ME.room).catch(()=>null);if(cur){LIVE=clone(cur);S=clone(cur)}dirty=false;
+   ui.err="Un altro telefono ha appena cambiato la partita: controllate e, se serve, ripetete l'ultima azione.";route()}}
+ syncing=false}
+function onStateG(st){
+ if(!st||st.mode!=="guidata"||st.phase==="lobby"){location.href="index.html"+(ME&&ME.mode==="online"?"?p="+ME.room:"");return}
+ LIVE=clone(st);
+ if(!S||(st._v||0)>(S._v||0)||(!dirty&&!syncing))S=st;
+ if(ME.mode==="online"){const keep=S.teams.map((_,k)=>k).filter(t=>S.claims&&S.claims[t]===DEV);
+  if(!keep.length){location.href="index.html?p="+ME.room;return}if(keep.join()!==myTeams().join()){ME.teams=keep;saveMe()}}
+ route()}
+
+const CTRL=["table","measure","calib","sem","proposal","collab","conf","evento"];
+const KEEP=["measure","calib","sem","proposal","collab"];
+function route(){if(!ME||!S){render();return}
+ const mt=myTurn();
+ if(S.phase==="reveal"){if(!["reveal","menu","books"].includes(ui.screen)){ui.rv=false;ui.screen="reveal"}}
+ else if(KEEP.includes(ui.screen)&&mt){/* azione in corso: non si interrompe */}
+ else if(freshNews().length&&ui.screen!=="discover"){ui.discQ=freshNews();ui.discI=0;ui.screen="discover"}
+ else if(ui.screen==="discover"){}
+ else if(!mt){if(!["menu","books","avanz"].includes(ui.screen))ui.screen="wait"}
+ else if(S.phase==="conf"){if(ui.screen!=="conf"&&ui.screen!=="avanz"){ui.screen="conf";ui.cf=ui.cf||{step:S.confPart&&S.confPart[year(S.round)]?1:0}}}
+ else if(["wait","home","reveal","conf"].includes(ui.screen))ui.screen="table";
+ if(mt&&!wasMine&&ME.mode==="online"&&S.phase!=="reveal")chime();
+ wasMine=mt;render()}
+function render(){if(!S)return;
+ if(S.phase==="reveal"&&!["reveal","menu","books","discover"].includes(ui.screen))ui.screen="reveal";
+ if(S.phase!=="reveal"&&CTRL.includes(ui.screen)&&!myTurn())ui.screen="wait";
+ if(ui.screen==="conf"&&!ui.cf)ui.cf={step:0};
+ if(ui.screen==="discover"&&ui.discQ&&ui.discQ.length){let fresh=false;ui.discQ.forEach(d=>{if(!d.id){d.id=addNews(S,d);fresh=true}});markSeen(ui.discQ.map(d=>d.id));if(fresh)save()}
+ paint(R[ui.screen]());ui.err=null}
+
+function turnCard(){const t=S.teams[S.turn||0],n=S.teams.length;
+ return `<div class="card fade" style="border-color:${t.color};border-width:2px"><p class="mu sm" style="margin:0">${ME.mode==="online"?"Tocca a voi · ":""}Turno ${(S.turn||0)+1} di ${n}</p><h2 style="margin:4px 0">${dot(t)} Team ${esc(t.name)}</h2>${ME.mode==="online"?"":`<p class="mu sm" style="margin:0">Passate il telefono al Team ${esc(t.name)}.</p>`}</div>`}
+function nextBtn(){const n=S.teams.length,k=S.turn||0;
+ if(k<n-1){const nx=S.teams[k+1];return `<button class="wide ctr" data-a="gnext" style="min-height:64px;font-size:19px;font-weight:700">Passa al Team ${esc(nx.name)} ${dot(nx)}</button>`}
+ return `<button class="wide ctr" data-a="endround" style="min-height:64px;font-size:19px;font-weight:700">${S.round%4===0?"Fine dell'anno → Conferenza":"Fine del round → round "+(S.round+1)}</button>`}
+
+R.wait=function(){const c=ctrl(),conf=S.phase==="conf",ev=!conf&&(!S.ev||S.ev.r!==S.round),t=S.teams[c];
+ const who=`${dot(t)} Team ${esc(t.name)}${nickOf(c)?` <span class="mu" style="font-size:.8em">(${esc(nickOf(c))})</span>`:""}`;
+ return header()+`<div class="card fade" style="text-align:center;padding:24px 14px">${spinner(t)}
+ ${conf?`<p class="mu sm" style="margin:0">Fine dell'anno ${year(S.round)}</p><h2 style="margin:6px 0 0">Conferenza in corso</h2><p class="mu" style="margin:6px 0 0">La gestisce il telefono del ${who}.</p>`
+ :`<p class="mu sm" style="margin:0">${ev?"Inizio del round":"Attendete il vostro turno"}</p><h2 style="margin:6px 0 0">${ev?`${who} pesca la carta Evento`:`Tocca al ${who}`}</h2>`}
+ ${!conf&&myTeams().length?`<p class="mu sm" style="margin:10px 0 0">Il telefono suonerà quando toccherà al Team ${esc(S.teams[myTeams()[0]].name)}.</p>`:""}</div>
+ ${conf?`<div class="card"><h3>Ordine delle presentazioni</h3><ol>${confOrder().map(k=>`<li>${dot(S.teams[k])} Team ${esc(S.teams[k].name)}</li>`).join("")}</ol></div>`:evBox()}
+ ${teamStatus()}${semBoard()}
+ <div class="grid2"><button data-a="go" data-s="books">Il vostro quaderno</button><button data-a="avopen" data-i="wait">Avanzamento scientifico</button></div>`};
+R.menu=function(){return header()+`<h2>Menu</h2><div class="col"><button data-a="gback">Torna al gioco</button><button data-a="go" data-s="books">${ME.mode==="online"?"Il vostro quaderno":"Quaderni dei team"}</button>
+ ${ME.mode==="online"?`<button data-a="gshare">Invia il link della partita (${esc(ME.room)})</button>`:""}
+ <button data-a="gend">${ui.cEnd?"Tocca di nuovo: la verità si mostra a tutti":"Termina la partita e vai alla Rivelazione"}</button>
+ <button data-a="gleave">${ui.cLeave?"Tocca di nuovo per confermare":ME.mode==="online"?"Esci dalla partita su questo telefono":"Abbandona la partita"}</button></div>
+ <div class="card"><p class="mu sm">Modalità guidata · ${ME.mode==="online"?`partita <strong>${esc(ME.room)}</strong>, condivisa tra i telefoni`:"partita salvata su questo telefono"}. Prototipo 0.5.</p></div>`};
+
+function leaveG(end){if(UNSUB){try{UNSUB()}catch(e){}UNSUB=null}
+ if(ME&&ME.mode==="local"&&end){const k=LocalNet.key(ME.room),s=lsGet(k);if(s){s.ended=true;lsSet(k,s)}}
+ if(ME&&ME.mode==="online")lsSet(ME_KEY,null);location.href="index.html"}
+
+/* chi aspetta il proprio turno può solo guardare */
+const OK_WAIT=["menu","go","bteam","bclose","discnext","rvgo","finish","avopen","gback","gleave","gend","gshare"];
+app.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a!=="gend")ui.cEnd=false;if(a!=="gleave")ui.cLeave=false;
+ if(syncing&&!OK_WAIT.includes(a)){ev.stopPropagation();return}
+ if(S&&!myTurn()&&!OK_WAIT.includes(a)){ev.stopPropagation();route()}},true);
+app.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
+ switch(a){
+ case"gnext":if(!myTurn()||S.phase==="conf")break;if((S.turn||0)<S.teams.length-1){S.turn=(S.turn||0)+1;save()}route();break;
+ case"greveal":S.phase="reveal";S.ended=true;cbAward();save();route();break;
+ case"gend":if(!ui.cEnd){ui.cEnd=true;render();break}ui.cEnd=false;S.phase="reveal";S.ended=true;cbAward();save();route();break;
+ case"gback":ui.screen="table";route();break;
+ case"gleave":if(!ui.cLeave){ui.cLeave=true;render();break}leaveG(true);break;
+ case"gshare":{const url=inviteURL();try{if(navigator.share){await navigator.share({title:"Kalinda · La Natura",text:"Entra nella partita "+ME.room,url});break}}catch(e){break}
+  try{await navigator.clipboard.writeText(url);b.textContent="Link copiato: "+url}catch(e){b.textContent=url}break}
+ }});
+
+(async function bootG(){const q=new URLSearchParams(location.search);
+ if(q.get("local")){const room=LOCAL_ROOM.guidata,st=lsGet(LocalNet.key(room));if(!st){location.href="index.html";return}
+  ME={mode:"local",room,teams:st.teams.map((_,k)=>k)};NET=LocalNet}
+ else{const r=(q.get("r")||"").toUpperCase(),me=lsGet(ME_KEY);if(!me||me.room!==r||!ONLINE_OK){location.href="index.html"+(r?"?p="+r:"");return}
+  ME=me;try{NET=await getNet("online")}catch(e){location.href="index.html";return}}
+ ui.screen="table";UNSUB=NET.subscribe(ME.room,onStateG)})();
+
+</script>
+</body>
+</html>
