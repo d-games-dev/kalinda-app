@@ -820,27 +820,7 @@ app.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b
  case"grules":ui.rs=null;go("rules");break;
  }});
 
-/* ------------------------------------------------------------ seminari: invito agli altri team, ognuno risponde dal suo telefono */
-function semWhy(u,i,k){return !semLevel(u,k)?"ha già tutti i livelli":semThisYear(u,k)?"l'ha già seguito quest'anno":semCount(u)?"ha già un seminario in questo trimestre":""}
-function semOk(u,i,k){return semAvail(u,k)&&(semCount(u)<1||evFor("postdoc",i))}
-function inviteOpen(){const v=S&&S.semInv;return v&&!v.done&&!v.cancel&&v.r===S.round?v:null}
-function myInvite(){const v=inviteOpen();if(!v)return null;const k=myTeams().find(t=>v.elig.includes(t)&&v.ans[t]==null);return k==null?null:k}
-const semOrig=R.sem;
-R.sem=function(){const s=ui.s;if(!(ME.mode==="online"&&s&&s.step===2))return semOrig();
- const v=inviteOpen(),t=S.teams[s.team],cost=evOn("fondiuni")?0:1,others=S.teams.map((u,i)=>i).filter(i=>i!==s.team);
- s.join=v?others.filter(i=>v.ans[i]===true):[];const pending=v?v.elig.filter(i=>v.ans[i]==null):[];
- return header()+`<div class="card fade"><h2>${esc(SEM[s.k].name)}</h2><p>Organizza il Team ${esc(t.name)}: ${evOn("scuola")?"nessuna azione (Scuola estiva)":"1 azione"}, nessun fondo. Se si unisce almeno un altro team, prende 1 reputazione.</p>
- <p class="mu sm" style="margin:0">L'invito è arrivato sui telefoni degli altri team: unirsi costa ${cost?"1 fondo":"niente (Fondi all'università)"} e non usa azioni.</p></div>
- <div class="card"><h3>Risposte</h3>${others.map(i=>{const u=S.teams[i],el=v&&v.elig.includes(i),a=v?v.ans[i]:null;
-  const st=!el?`<span class="mu">non può: ${semWhy(u,i,s.k)}</span>`:a===true?"<strong>si unisce</strong>":a===false?"non si unisce":`<span class="mu">sta decidendo…</span>`;
-  return `<div class="row sp" style="padding:5px 0;border-top:1px solid var(--line)"><span class="row">${dot(u)}Team ${esc(u.name)}</span><span class="sm">${st}</span></div>`}).join("")}</div>
- <button class="pri wide" data-a="spay" ${pending.length?"disabled":""}>${pending.length?`Aspettate ${pending.length>1?"le risposte":"la risposta"}…`:cost&&s.join.length?`Pagato ${s.join.length} fond${s.join.length>1?"i":"o"}: si parte`:"Si parte"}</button><p></p>
- ${pending.length?`<button class="wide ctr" data-a="gsemgo">Parti senza aspettare</button><p></p>`:""}<button class="ghost wide ctr" data-a="gsemcancel">Annulla il seminario</button>`};
-R.seminv=function(){const v=inviteOpen(),k=myInvite();if(!v||k==null)return R.wait();const o=S.teams[v.by],u=S.teams[k],lv=semLevel(u,v.k),cost=evOn("fondiuni")?0:1;
- return header()+`<div class="card alert fade" style="text-align:center"><p class="mu sm" style="margin:0">Invito a un seminario</p><h2 style="margin:6px 0">${dot(o)} Il Team ${esc(o.name)} ha organizzato il seminario ${esc(SEM[v.k].name)}</h2>
- <p>Volete unirvi? Per il Team ${esc(u.name)} sarebbe il <strong>livello ${lv}</strong>. Unirsi ${cost?"costa <strong>1 fondo</strong>":"è gratis (Fondi all'università)"} e non usa azioni, anche se non è il vostro turno.</p>
- <p class="mu sm">Se non vi unite ora, quest'anno questo seminario lo perdete.</p></div>
- <div class="grid2"><button class="pri ctr" data-a="gsemyes" data-i="${k}">Sì, ci uniamo</button><button class="ctr" data-a="gsemno" data-i="${k}">No, grazie</button></div>`};
+/* ------------------------------------------------------------ seminari: chi organizza sceglie chi partecipa; poi tutti vedono il riepilogo */
 const discOrig2=R.discover;
 R.discover=function(){const d=ui.discQ[ui.discI],last=ui.discI>=ui.discQ.length-1;if(d.kind!=="sem")return discOrig2();
  const o=S.teams[d.by],mineIdx=d.queue.findIndex(mine);
@@ -849,21 +829,10 @@ R.discover=function(){const d=ui.discQ[ui.discI],last=ui.discI>=ui.discQ.length-
  ${d.queue.length>1?`<table class="log">${d.queue.map((ti,j)=>`<tr><td>${dot(S.teams[ti])} Team ${esc(S.teams[ti].name)}</td><td style="text-align:right">livello ${d.keys[j].slice(-1)}</td></tr>`).join("")}</table>`:""}
  ${mineIdx>=0&&!mine(d.by)?`<p style="margin-top:10px"><strong>Leggete ora la carta «${esc(SEM[d.k].name)} ${d.keys[mineIdx].slice(-1)}»</strong> e pagate ${d.free?"niente":"1 fondo"}.</p>`:""}</div>
  ${last?`<button class="pri wide" data-a="go" data-s="table">Continua</button>`:`<button class="pri wide" data-a="discnext">Avanti</button>`}`};
-OK_WAIT.push("gsemyes","gsemno");
-let lastInv=null;
-const routeBase=route;
-route=function(){if(ME&&S&&ME.mode==="online"&&S.phase!=="reveal"&&myInvite()!=null&&ui.screen!=="discover"&&!freshNews().length){
-  const v=inviteOpen();if(lastInv!==v.id){lastInv=v.id;chime()}ui.screen="seminv";render();return}
- if(ui.screen==="seminv"&&myInvite()==null)ui.screen="wait";routeBase()};
 app.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,i=b.dataset.i;
  if(ME.mode!=="online")return;
  switch(a){
- case"stheme":{const s=ui.s,k=s.k,org=s.team,elig=S.teams.map((u,j)=>j).filter(j=>j!==org&&semOk(S.teams[j],j,k));
-  if(!elig.length)break;await act(st=>{st.seq=(st.seq||0)+1;st.semInv={id:"s"+st.seq,r:st.round,by:org,k,elig,ans:{}}});ui.screen="sem";render();break}
- case"gsemyes":case"gsemno":{const k=+i,yes=a==="gsemyes";await act(st=>{const v=st.semInv;if(!v||v.done||v.cancel||!v.elig.includes(k))return false;v.ans[k]=yes});break}
- case"gsemgo":{await act(st=>{const v=st.semInv;if(!v||v.done)return false;v.elig.forEach(j=>{if(v.ans[j]==null)v.ans[j]=false})});ui.screen="sem";render();break}
- case"gsemcancel":{await act(st=>{if(st.semInv)st.semInv.cancel=true});ui.s=null;ui.screen="table";route();break}
- case"spay":{if(!ui.s||ui.s.step!==3)break;const s=ui.s;if(S.semInv)S.semInv.done=true;
+ case"spay":{if(!ui.s||ui.s.step!==3)break;const s=ui.s;
   S.seq=(S.seq||0)+1;const id="n"+S.seq;(S.news=S.news||[]).push({id,kind:"sem",by:s.team,k:s.k,queue:s.queue,keys:s.keys,free:evOn("fondiuni")});markSeen([id]);save();break}
  }});
 
