@@ -76,6 +76,7 @@ table.log td{border-top:1px solid var(--line);padding:6px 4px}
 <div id="ov" class="overlay hide"><div class="box"><canvas id="dice" height="260"></canvas><div class="dlabels" id="dlabels"></div><p id="dmsg" class="mu" style="margin-top:12px;min-height:24px"></p><button id="dnext" class="pri wide hide">Avanti</button></div></div>
 <script src="config.js"></script>
 <script src="net.js"></script>
+<script src="rules.js"></script>
 <script>
 
 "use strict";
@@ -417,7 +418,7 @@ function onState(st){
  LIVE=clone(st);S=st;syncTeams();
  if(S.mode==="guidata"&&S.phase!=="lobby"&&myTeams().length){saveMe();toGuided();return}
  route()}
-const FREE=["menu","problems","books","pick"];
+const FREE=["menu","problems","books","pick","rules"];
 function syncTeams(){if(ME.mode==="online"&&S.phase!=="lobby"){const keep=S.teams.map((_,k)=>k).filter(t=>S.claims&&S.claims[t]===DEV);
  if(keep.join()!==myTeams().join()){ME.teams=keep;saveMe()}}}
 function route(){
@@ -466,6 +467,7 @@ home(){const me=lsGet(ME_KEY),le=lsGet(LOCAL_KEY_E),lg=lsGet(LOCAL_KEY_G);const 
  <button class="wide" data-a="setup" data-i="local"><strong>Un telefono solo</strong><br><span class="mu sm">Il telefono passa di mano in mano. Funziona anche senza internet.</span></button>
  ${live(le)?`<button class="ghost wide" data-a="resumelocal" data-i="essenziale">Riprendi su un telefono solo · essenziale (A${year(le.round)}-T${tri(le.round)})</button>`:""}
  ${live(lg)?`<button class="ghost wide" data-a="resumelocal" data-i="guidata">Riprendi su un telefono solo · guidata (A${year(lg.round)}-T${tri(lg.round)})</button>`:""}</div>
+ <p></p><button class="ghost wide ctr" data-a="rules0">Regolamento</button>
  ${ONLINE_OK?"":`<p class="mu sm" style="margin-top:14px">Il gioco su più telefoni non è ancora configurato: manca la configurazione di Firebase in config.js.</p>`}`},
 setup(){const n=ui.n||3;const cols=ui.cols||[0,1,2,3],names=ui.names||[],md=ui.mode||"essenziale";
  return `<h2>Nuova partita${ui.setupMode==="local"?" · un telefono solo":""}</h2>
@@ -553,18 +555,19 @@ books(){const list=ME.mode==="online"?myTeams():S.teams.map((t,i)=>i);
  const t=S.teams[ui.bt];const by={};t.log.forEach(e=>{(by[e.q]=by[e.q]||[]).push(e)});
  const rows=Object.keys(Q).filter(k=>by[k]).map(k=>`<div class="card"><h3>${esc(Q[k].name)}</h3><table class="log">${by[k].map(e=>`<tr><td>A${year(e.r)}-T${tri(e.r)}${Q[k].spectral?` · canale ${e.ch}`:""}</td><td>${e.instr==="terrestre"?"Terrestre":e.instr==="collab"?"Nuova generazione":"Spaziale"}</td><td style="text-align:right"><strong>${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`}</strong></td></tr>`).join("")}</table></div>`).join("");
  return header()+`<h2>Quaderno del Team ${esc(t.name)}</h2>${rows||`<p class="mu">Ancora nessuna misura.</p>`}<button class="pri wide" data-a="bclose">Chiudi il quaderno</button>`},
+rules(){return (S?header():"")+rulesScreen(S?(S.mode||"essenziale"):(ui.mode||"essenziale"),S?"back":"rhome")},
 problems(){return header()+`<h2>Carte problema</h2><div class="card">${Object.keys(PROB).map(p=>{const vis=p==="P0"||p==="P1"||S.opened[p];return `<div class="row" style="padding:4px 0;align-items:flex-start"><span class="pill" style="min-width:40px;text-align:center">${p}</span><span class="${vis?"":"mu"}">${vis?esc(PROB[p].t):"Coperta"}${S.opened[p]?`<br><span class="mu sm">aperta in A${year(S.opened[p])}-T${tri(S.opened[p])}</span>`:""}</span></div>`}).join("")}</div><button class="pri wide" data-a="back">Indietro</button>`},
 reveal(){if(!ui.rv)return `<div class="card fade" style="text-align:center"><h2>Rivelazione</h2><p>La partita è finita. Siete pronti a scoprire com'è fatto davvero Kalinda b?</p><button class="pri wide" data-a="rvgo">Mostra la verità</button></div>`;
  return REVEAL()},
 menu(){const canEv=S.phase==="play"&&mine(S.turn);
- return header()+`<h2>Menu</h2><div class="col"><button data-a="back">Torna al gioco</button><button data-a="go" data-s="problems">Carte problema</button><button data-a="go" data-s="books">${ME.mode==="online"?"Il vostro quaderno (emergenza)":"Quaderni dei team (emergenza)"}</button>
+ return header()+`<h2>Menu</h2><div class="col"><button data-a="back">Torna al gioco</button><button data-a="go" data-s="problems">Carte problema</button><button data-a="rules0">Regolamento</button><button data-a="go" data-s="books">${ME.mode==="online"?"Il vostro quaderno (emergenza)":"Quaderni dei team (emergenza)"}</button>
  ${canEv?`<button data-a="evedit">Cambia la carta Evento del trimestre</button>`:""}
  ${ME.mode==="online"?`<button data-a="share">Invia il link della partita (${esc(ME.room)})</button>`:""}
  <button data-a="endgame">${ui.cEnd?"Tocca di nuovo: la verità si mostra a tutti":"Termina la partita e vai alla Rivelazione"}</button>
  <button data-a="leave">${ui.cLeave?"Tocca di nuovo per confermare":ME.mode==="online"?"Esci dalla partita su questo telefono":"Abbandona la partita"}</button></div>
  <div class="card"><p class="mu sm">${ME.mode==="online"?`Partita <strong>${esc(ME.room)}</strong>, condivisa tra i telefoni.`:"Partita salvata su questo telefono."} Codice del pianeta: <strong>${esc(S.code)}</strong>. Prototipo 0.5.</p></div>`}
 };
-function render(){const s=ui.screen;if(!R[s]||(s!=="home"&&s!=="setup"&&s!=="join"&&!S))ui.screen="home";
+function render(){const s=ui.screen;if(!R[s]||(s!=="home"&&s!=="setup"&&s!=="join"&&s!=="rules"&&!S))ui.screen="home";
  paint(R[ui.screen]());ui.err=null}
 function go(s){ui.screen=s;render()}
 function back(){ui.bt=null;ui.screen="turn";route()}
@@ -676,6 +679,10 @@ APP.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if
   if(d&&!st.opened[d.p])addNews(st,{...d,why:"Mettendo insieme le misure della stella di team diversi, la sua luminosità cambia da un trimestre all'altro."})});break}
  case"toreveal":{const r0=S.round;await act(st=>{if(st.phase!=="conf"||st.round!==r0)return false;st.phase="reveal";st.ended=true});break}
  case"endgame":if(!ui.cEnd){ui.cEnd=true;render();break}ui.cEnd=false;await act(st=>{st.phase="reveal";st.ended=true});break;
+ case"rules0":ui.rs=null;go("rules");break;
+ case"rsec":ui.rs=+i;render();break;
+ case"rlist":ui.rs=null;render();break;
+ case"rhome":ui.rs=null;go("home");break;
  case"bteam":ui.bt=+i;render();break;
  case"bclose":ui.bt=null;render();break;
  case"rvgo":ui.rv=true;render();break;
